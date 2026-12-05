@@ -62,14 +62,10 @@ export function argbFromHex(hex: string) {
     r = parseIntHex(hex.slice(0, 1).repeat(2));
     g = parseIntHex(hex.slice(1, 2).repeat(2));
     b = parseIntHex(hex.slice(2, 3).repeat(2));
-  } else if (isSix) {
+  } else {
     r = parseIntHex(hex.slice(0, 2));
     g = parseIntHex(hex.slice(2, 4));
     b = parseIntHex(hex.slice(4, 6));
-  } else if (isEight) {
-    r = parseIntHex(hex.slice(2, 4));
-    g = parseIntHex(hex.slice(4, 6));
-    b = parseIntHex(hex.slice(6, 8));
   }
 
   return (

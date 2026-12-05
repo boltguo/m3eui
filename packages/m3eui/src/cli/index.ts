@@ -19,6 +19,7 @@ import {
 import { M3E_BUILT_IN_LOCALES, enUSMessages } from "../i18n/index.js";
 import {
   type ColorPlatform,
+  generateM3EThemeTokens,
 } from "../tokens/color.js";
 import {
   type ColorSchemeVariant,
@@ -239,7 +240,9 @@ function collectSchemaStructuralErrors(raw: Record<string, unknown>): string[] {
           errors.push(`"i18n.messages" must be a string map`);
         } else {
           for (const [mk, mv] of Object.entries(raw.i18n.messages)) {
-            if (typeof mv !== "string") {
+            if (!Object.hasOwn(enUSMessages, mk)) {
+              errors.push(`Unknown message key "i18n.messages.${mk}"`);
+            } else if (typeof mv !== "string") {
               errors.push(`"i18n.messages.${mk}" must be a string`);
             }
           }
@@ -283,6 +286,25 @@ function collectSchemaStructuralErrors(raw: Record<string, unknown>): string[] {
         (typeof raw.css.output !== "string" || raw.css.output.trim().length === 0)
       ) {
         errors.push(`"css.output" must be a non-empty string`);
+      }
+    }
+  }
+
+  const customColors = isPlainRecord(raw.theme) ? raw.theme.customColors : undefined;
+  if (isPlainRecord(customColors)) {
+    const validColors = Object.fromEntries(
+      Object.entries(customColors).filter(([, v]) => {
+        const hex = isPlainRecord(v) ? v.hex : v;
+        return typeof hex === "string" && HEX_SEED_RE.test(hex);
+      }),
+    ) as NonNullable<NonNullable<M3EConfig["theme"]>["customColors"]>;
+    const generated = generateM3EThemeTokens({
+      seedHex: "#6750A4",
+      customColors: validColors,
+    }).customColors;
+    for (const name of Object.keys(validColors)) {
+      if (!generated?.[name]) {
+        errors.push(`"theme.customColors.${name}" conflicts with a built-in color role`);
       }
     }
   }
@@ -444,6 +466,11 @@ export function syncM3EThemeCss(
   const resolved = resolveM3EConfig(config);
   const cssContent = generateM3EStaticThemeCss(config);
   const cssPath = resolve(dirname(configPath), resolved.cssOutput);
+  if (cssPath === configPath) {
+    throw new Error(
+      `"css.output" (${resolved.cssOutput}) conflicts with the config file at ${configPath}.`,
+    );
+  }
 
   mkdirSync(dirname(cssPath), { recursive: true });
   writeFileSync(cssPath, cssContent, "utf8");

@@ -447,6 +447,13 @@ export function generateM3EThemeTokens(options?: {
         .replace(/[^a-z0-9-]+/g, "-")
         .replace(/^-+|-+$/g, "");
       if (!kebab) continue;
+      const cssVarNames = [
+        `--m3e-color-${kebab}`,
+        `--m3e-color-on-${kebab}`,
+        `--m3e-color-${kebab}-container`,
+        `--m3e-color-on-${kebab}-container`,
+      ] as const;
+      if (cssVarNames.some((name) => name in cssLightDarkVars)) continue;
       const rawHex = typeof input === "string" ? input : input.hex;
       let customArgb: number;
       try {
@@ -491,14 +498,10 @@ export function generateM3EThemeTokens(options?: {
         },
       };
       const entries: readonly [string, string, string][] = [
-        [`--m3e-color-${kebab}`, lightExt.role, darkExt.role],
-        [`--m3e-color-on-${kebab}`, lightExt.onRole, darkExt.onRole],
-        [`--m3e-color-${kebab}-container`, lightExt.container, darkExt.container],
-        [
-          `--m3e-color-on-${kebab}-container`,
-          lightExt.onContainer,
-          darkExt.onContainer,
-        ],
+        [cssVarNames[0], lightExt.role, darkExt.role],
+        [cssVarNames[1], lightExt.onRole, darkExt.onRole],
+        [cssVarNames[2], lightExt.container, darkExt.container],
+        [cssVarNames[3], lightExt.onContainer, darkExt.onContainer],
       ];
       for (const [cssVar, lVal, dVal] of entries) {
         cssLightDarkVars[`${cssVar}-light`] = lVal;
