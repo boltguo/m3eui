@@ -64,6 +64,9 @@ function TableExpandButton({
 
 export type SortDirection = "ascending" | "descending";
 
+const NESTED_INTERACTIVE_SELECTOR =
+  'button, a, input, select, textarea, label, [role="checkbox"], [role="button"]';
+
 export interface M3EDataTableColumn<Row> {
   readonly id: string;
   readonly header: React.ReactNode;
@@ -82,7 +85,8 @@ export interface M3EDataTableSortState {
   readonly direction: SortDirection;
 }
 
-export interface M3EDataTableProps<Row> {
+export interface M3EDataTableProps<Row>
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {
   readonly caption: React.ReactNode;
   readonly hideCaption?: boolean;
   readonly columns: readonly M3EDataTableColumn<Row>[];
@@ -195,6 +199,7 @@ function DataTableInner<Row>(
     emptyMessage,
     className,
     style,
+    ...rest
   }: M3EDataTableProps<Row>,
   ref: React.ForwardedRef<HTMLDivElement>,
 ): React.JSX.Element {
@@ -405,6 +410,7 @@ function DataTableInner<Row>(
 
   return (
     <div
+      {...rest}
       ref={ref}
       className={
         className
@@ -610,17 +616,28 @@ function DataTableInner<Row>(
                       data-selected={isSelected ? "" : undefined}
                       data-expanded={isExpanded ? "" : undefined}
                       data-clickable={onRowClick ? "" : undefined}
+                      tabIndex={onRowClick ? 0 : undefined}
                       onClick={
                         onRowClick
                           ? (e) => {
                               const target = e.target as HTMLElement | null;
+                              if (target?.closest(NESTED_INTERACTIVE_SELECTOR)) {
+                                return;
+                              }
+                              onRowClick(row, rowIndex);
+                            }
+                          : undefined
+                      }
+                      onKeyDown={
+                        onRowClick
+                          ? (e) => {
                               if (
-                                target?.closest(
-                                  'button, a, input, select, textarea, label, [role="checkbox"], [role="button"]',
-                                )
+                                e.target !== e.currentTarget ||
+                                (e.key !== "Enter" && e.key !== " ")
                               ) {
                                 return;
                               }
+                              e.preventDefault();
                               onRowClick(row, rowIndex);
                             }
                           : undefined

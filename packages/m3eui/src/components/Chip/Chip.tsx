@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Button as BaseButton } from "@base-ui/react/button";
+import { mergeProps } from "@base-ui/react/merge-props";
 import { Toggle as BaseToggle } from "@base-ui/react/toggle";
 import {
   CHIP_TOKENS,
@@ -58,7 +59,20 @@ export type ChipTone =
 export type ChipVariant = "tonal" | "outlined" | "solid";
 export type ChipSize = "sm" | "md";
 
-export interface M3EChipLabelProps {
+type ChipDOMProps = Omit<React.HTMLAttributes<HTMLElement>, "children" | "onClick">;
+
+function resolveRemoveLabel(
+  t: ReturnType<typeof useM3EI18n>["t"],
+  removeLabel: string | undefined,
+  children: React.ReactNode,
+): string {
+  if (removeLabel !== undefined) return removeLabel;
+  return typeof children === "string"
+    ? t("chip.removeItem", { label: children })
+    : t("chip.remove");
+}
+
+export interface M3EChipLabelProps extends ChipDOMProps {
   readonly children: React.ReactNode;
   readonly tone?: ChipTone;
   readonly variant?: ChipVariant;
@@ -74,7 +88,7 @@ export interface M3EChipLabelProps {
   readonly style?: React.CSSProperties;
 }
 
-export interface M3EChipAssistProps {
+export interface M3EChipAssistProps extends ChipDOMProps {
   readonly children: React.ReactNode;
   readonly onClick: React.MouseEventHandler<HTMLElement>;
   readonly icon?: React.ReactNode;
@@ -84,7 +98,7 @@ export interface M3EChipAssistProps {
   readonly style?: React.CSSProperties;
 }
 
-export interface M3EChipFilterProps {
+export interface M3EChipFilterProps extends ChipDOMProps {
   readonly children: React.ReactNode;
   readonly selected?: boolean;
   readonly defaultSelected?: boolean;
@@ -96,7 +110,7 @@ export interface M3EChipFilterProps {
   readonly style?: React.CSSProperties;
 }
 
-export interface M3EChipInputProps {
+export interface M3EChipInputProps extends ChipDOMProps {
   readonly children: React.ReactNode;
   readonly onRemove: () => void;
   readonly avatar?: React.ReactNode;
@@ -129,6 +143,7 @@ function LabelChip(
     disabled = false,
     className,
     style,
+    ...rest
   }: M3EChipLabelProps,
   forwardedRef: React.ForwardedRef<HTMLElement>,
 ): React.JSX.Element {
@@ -182,6 +197,10 @@ function LabelChip(
   if (hasAction && !onRemove) {
     return (
       <BaseButton
+        {...mergeProps<"button">(
+          mergedActionHandlers as unknown as React.ComponentPropsWithRef<"button">,
+          rest as React.ComponentPropsWithRef<"button">,
+        )}
         ref={mergeChipRef as React.Ref<HTMLButtonElement>}
         type="button"
         disabled={disabled}
@@ -197,7 +216,6 @@ function LabelChip(
           borderRadius: `${Math.max(4, initRadius).toFixed(1)}px`,
           ...style,
         }}
-        {...mergedActionHandlers}
       >
         <span ref={rippleRef} className="m3e-ripple" aria-hidden="true" />
         {innerContent}
@@ -208,6 +226,7 @@ function LabelChip(
   if (hasAction && onRemove) {
     return (
       <span
+        {...rest}
         ref={mergeChipRef}
         className={mergedClassName}
         data-interactive=""
@@ -235,7 +254,7 @@ function LabelChip(
         </BaseButton>
         <ChipRemoveButton
           disabled={disabled}
-          ariaLabel={removeLabel ?? t("chip.remove")}
+          ariaLabel={resolveRemoveLabel(t, removeLabel, children)}
           className="m3e-chip-status__remove"
           onClick={onRemove}
         >
@@ -247,6 +266,7 @@ function LabelChip(
 
   return (
     <span
+      {...rest}
       ref={forwardedRef}
       className={mergedClassName}
       data-tone={tone}
@@ -260,7 +280,7 @@ function LabelChip(
       {onRemove ? (
         <ChipRemoveButton
           disabled={disabled}
-          ariaLabel={removeLabel ?? t("chip.remove")}
+          ariaLabel={resolveRemoveLabel(t, removeLabel, children)}
           className="m3e-chip-status__remove"
           onClick={onRemove}
         >
@@ -280,6 +300,7 @@ function AssistChip(
     onClick,
     className,
     style,
+    ...rest
   }: M3EChipAssistProps,
   forwardedRef: React.ForwardedRef<HTMLElement>,
 ): React.JSX.Element {
@@ -288,6 +309,10 @@ function AssistChip(
 
   return (
     <BaseButton
+      {...mergeProps<"button">(
+        rippleHandlers as unknown as React.ComponentPropsWithRef<"button">,
+        rest as React.ComponentPropsWithRef<"button">,
+      )}
       ref={forwardedRef as React.Ref<HTMLButtonElement>}
       type="button"
       disabled={disabled}
@@ -306,7 +331,6 @@ function AssistChip(
         borderRadius: `${CHIP_TOKENS.restRadius}px`,
         ...style,
       }}
-      {...rippleHandlers}
     >
       <span ref={rippleRef} className="m3e-ripple" aria-hidden="true" />
       {icon ? (
@@ -330,6 +354,7 @@ function FilterChip(
     disabled = false,
     className,
     style,
+    ...rest
   }: M3EChipFilterProps,
   forwardedRef: React.ForwardedRef<HTMLElement>,
 ): React.JSX.Element {
@@ -342,6 +367,10 @@ function FilterChip(
 
   return (
     <BaseToggle
+      {...(mergeProps<"button">(
+        rippleHandlers as unknown as React.ComponentPropsWithRef<"button">,
+        rest as React.ComponentPropsWithRef<"button">,
+      ) as Record<string, unknown>)}
       ref={forwardedRef as React.Ref<HTMLButtonElement>}
       pressed={controlledSelected}
       defaultPressed={defaultSelected}
@@ -367,7 +396,6 @@ function FilterChip(
         borderRadius: `${CHIP_TOKENS.restRadius}px`,
         ...style,
       }}
-      {...rippleHandlers}
     >
       <span ref={rippleRef} className="m3e-ripple" aria-hidden="true" />
       {isSelected ? (
@@ -395,11 +423,12 @@ function InputChip(
     disabled = false,
     className,
     style,
+    ...rest
   }: M3EChipInputProps,
   forwardedRef: React.ForwardedRef<HTMLElement>,
 ): React.JSX.Element {
   const { t } = useM3EI18n();
-  const resolvedRemoveLabel = removeLabel ?? t("chip.remove");
+  const resolvedRemoveLabel = resolveRemoveLabel(t, removeLabel, children);
   const hasAction = Boolean(onClick);
   const { isPressed, pressHandlers } = usePressHoldState(
     disabled || !hasAction,
@@ -424,6 +453,7 @@ function InputChip(
 
   return (
     <span
+      {...rest}
       ref={forwardedRef}
       className={
         className

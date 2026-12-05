@@ -21,7 +21,8 @@ function isRangeTuple(v: SliderValue): v is readonly [number, number] {
   return Array.isArray(v);
 }
 
-export interface M3ESliderProps<Value extends SliderValue = number> {
+export interface M3ESliderProps<Value extends SliderValue = number>
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "children" | "defaultValue" | "onChange"> {
   readonly id?: string;
   readonly value?: Value;
   readonly defaultValue?: Value;
@@ -247,6 +248,7 @@ function SliderInner<Value extends SliderValue = number>(
     "aria-label": ariaLabel,
     className,
     style,
+    ...rest
   }: M3ESliderProps<Value>,
   ref: React.ForwardedRef<HTMLDivElement>,
 ): React.JSX.Element {
@@ -962,6 +964,7 @@ function SliderInner<Value extends SliderValue = number>(
   return (
     <FormFieldScope name={name} disabled={isDisabled}>
     <BaseSlider.Root
+      {...rest}
       ref={ref}
       id={id}
       orientation={orientation}

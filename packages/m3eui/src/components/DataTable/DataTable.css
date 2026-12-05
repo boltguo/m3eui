@@ -179,6 +179,11 @@
   cursor: pointer;
 }
 
+.m3e-data-table__row[data-clickable]:focus-visible {
+  outline: 3px solid var(--m3e-color-secondary);
+  outline-offset: -3px;
+}
+
 :is(.m3e-data-table__row, .m3e-data-table__expanded-row):last-child {
   border-block-end: 0;
 }

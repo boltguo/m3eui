@@ -5,7 +5,11 @@ import { BADGE_TOKENS } from "../../tokens/topology.js";
 import { useM3EI18n } from "../../context/M3EContext.js";
 import { formatLocalizedInteger } from "../../i18n/index.js";
 
-export interface M3EBadgeProps {
+export interface M3EBadgeProps
+  extends Omit<
+    React.HTMLAttributes<HTMLSpanElement>,
+    "children" | "color" | "hidden" | "className" | "style"
+  > {
   readonly children?: React.ReactNode;
   readonly count?: number;
   readonly max?: number;
@@ -29,6 +33,7 @@ export const Badge = React.forwardRef<HTMLSpanElement, M3EBadgeProps>(
       "aria-label": ariaLabel,
       className,
       style,
+      ...rest
     },
     ref,
   ): React.JSX.Element {
@@ -51,6 +56,7 @@ export const Badge = React.forwardRef<HTMLSpanElement, M3EBadgeProps>(
 
   const indicator = show ? (
     <span
+      {...(standalone ? rest : undefined)}
       ref={standalone ? ref : undefined}
       role={resolvedAriaLabel ? "status" : undefined}
       aria-live={resolvedAriaLabel ? "off" : undefined}
@@ -87,6 +93,7 @@ export const Badge = React.forwardRef<HTMLSpanElement, M3EBadgeProps>(
 
   return (
     <span
+      {...rest}
       ref={ref}
       className={
         className ? `m3e-badge-anchor ${className}` : "m3e-badge-anchor"

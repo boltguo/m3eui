@@ -212,4 +212,33 @@ describe("List", () => {
     });
     expect(rippleHost.querySelector(".m3e-ripple__wave")).toBeNull();
   });
+
+  it("forwards refs and DOM props on List and ListItem", () => {
+    const listRef = { current: null as HTMLElement | null };
+    const itemRef = { current: null as HTMLElement | null };
+    const onKeyDown = vi.fn();
+    act(() => {
+      dom.root.render(
+        <PausedWrapper locale="en-US">
+          <List ref={listRef} data-testid="list" aria-label="Items">
+            <ListItem
+              ref={itemRef}
+              data-testid="item"
+              headline="One"
+              onClick={() => {}}
+              onKeyDown={onKeyDown}
+            />
+          </List>
+        </PausedWrapper>,
+      );
+    });
+    expect(listRef.current?.tagName).toBe("UL");
+    expect(listRef.current?.dataset.testid).toBe("list");
+    expect(itemRef.current?.tagName).toBe("BUTTON");
+    expect(itemRef.current?.dataset.testid).toBe("item");
+    act(() => {
+      itemRef.current!.dispatchEvent(new KeyboardEvent("keydown", { key: "a", bubbles: true }));
+    });
+    expect(onKeyDown).toHaveBeenCalledTimes(1);
+  });
 });

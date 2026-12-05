@@ -3,15 +3,20 @@
 import * as React from "react";
 import { Checkbox as BaseCheckbox } from "@base-ui/react/checkbox";
 import { CheckboxGroup as BaseCheckboxGroup } from "@base-ui/react/checkbox-group";
+import { mergeProps } from "@base-ui/react/merge-props";
 import {
   CHECKBOX_TOKENS,
 } from "../../tokens/topology.js";
 import { useM3EScalarSpringEffect, usePressHoldState } from "../../hooks/useM3ESpring.js";
 import { FieldsetDisabledContext, useFieldsetDisabled } from "../../internal/fieldOutline.js";
-import { FormFieldScope, useFormReset } from "../../internal/formField.js";
+import { FormFieldScope, joinIds, useFormReset } from "../../internal/formField.js";
 import { mergeInteractionHandlers, useM3ERipple } from "../../internal/ripple.js";
 
-export interface M3ECheckboxProps {
+export interface M3ECheckboxProps
+  extends Omit<
+    React.HTMLAttributes<HTMLElement>,
+    "children" | "defaultValue" | "defaultChecked" | "onChange"
+  > {
   readonly checked?: boolean;
   readonly defaultChecked?: boolean;
   readonly indeterminate?: boolean;
@@ -30,7 +35,8 @@ export interface M3ECheckboxProps {
   readonly style?: React.CSSProperties;
 }
 
-export interface M3ECheckboxGroupProps {
+export interface M3ECheckboxGroupProps
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "defaultValue" | "onChange"> {
   readonly children: React.ReactNode;
   readonly value?: string[];
   readonly defaultValue?: string[];
@@ -135,12 +141,15 @@ export const Checkbox = React.forwardRef<HTMLElement, M3ECheckboxProps>(
       label,
       description,
       "aria-label": ariaLabel,
+      "aria-describedby": ariaDescribedBy,
       className,
       style,
+      ...rest
     },
     ref,
   ) {
     const isDisabled = useFieldsetDisabled(disabled);
+    const descriptionId = React.useId();
     const [resetKey, setResetKey] = React.useState(0);
     const inputRef = React.useRef<HTMLInputElement | null>(null);
     const boxRef = React.useRef<HTMLElement | null>(null);
@@ -192,6 +201,7 @@ export const Checkbox = React.forwardRef<HTMLElement, M3ECheckboxProps>(
         readOnly={readOnly}
         required={required}
         aria-label={ariaLabel}
+        aria-describedby={joinIds(ariaDescribedBy, label && description ? descriptionId : undefined)}
         onCheckedChange={(next) => onCheckedChange?.(next)}
         className={
           !label && className
@@ -205,7 +215,10 @@ export const Checkbox = React.forwardRef<HTMLElement, M3ECheckboxProps>(
           borderRadius: `${Math.max(2, cornerRadiusRef.current).toFixed(1)}px`,
           ...(!label ? style : undefined),
         }}
-        {...(!label ? mergedInteractionHandlers : undefined)}
+        {...mergeProps<"span">(
+          (!label ? mergedInteractionHandlers : undefined) as React.ComponentProps<"span">,
+          rest,
+        )}
       >
         <span ref={rippleRef} className="m3e-checkbox__halo m3e-ripple" aria-hidden="true" />
         <BaseCheckbox.Indicator
@@ -243,7 +256,7 @@ export const Checkbox = React.forwardRef<HTMLElement, M3ECheckboxProps>(
         <span className="m3e-control-row__text">
           <span className="m3e-control-row__label">{label}</span>
           {description ? (
-            <span className="m3e-control-row__description">{description}</span>
+            <span id={descriptionId} className="m3e-control-row__description">{description}</span>
           ) : null}
         </span>
       </label>
@@ -251,34 +264,42 @@ export const Checkbox = React.forwardRef<HTMLElement, M3ECheckboxProps>(
 },
 );
 
-export function CheckboxGroup({
-  children,
-  value,
-  defaultValue,
-  allValues,
-  onValueChange,
-  disabled,
-  "aria-label": ariaLabel,
-  className,
-  style,
-}: M3ECheckboxGroupProps): React.JSX.Element {
-  const isDisabled = useFieldsetDisabled(disabled);
-  return (
-    <FieldsetDisabledContext.Provider value={isDisabled}>
-      <BaseCheckboxGroup
-        value={value}
-        defaultValue={defaultValue}
-        allValues={allValues}
-        disabled={isDisabled}
-        aria-label={ariaLabel}
-        onValueChange={(next) => onValueChange?.(next)}
-        className={
-          className ? `m3e-checkbox-group ${className}` : "m3e-checkbox-group"
-        }
-        style={style}
-      >
-        {children}
-      </BaseCheckboxGroup>
-    </FieldsetDisabledContext.Provider>
-  );
-}
+export const CheckboxGroup = React.forwardRef<HTMLDivElement, M3ECheckboxGroupProps>(
+  function CheckboxGroup(
+    {
+      children,
+      value,
+      defaultValue,
+      allValues,
+      onValueChange,
+      disabled,
+      "aria-label": ariaLabel,
+      className,
+      style,
+      ...rest
+    },
+    ref,
+  ) {
+    const isDisabled = useFieldsetDisabled(disabled);
+    return (
+      <FieldsetDisabledContext.Provider value={isDisabled}>
+        <BaseCheckboxGroup
+          {...rest}
+          ref={ref}
+          value={value}
+          defaultValue={defaultValue}
+          allValues={allValues}
+          disabled={isDisabled}
+          aria-label={ariaLabel}
+          onValueChange={(next) => onValueChange?.(next)}
+          className={
+            className ? `m3e-checkbox-group ${className}` : "m3e-checkbox-group"
+          }
+          style={style}
+        >
+          {children}
+        </BaseCheckboxGroup>
+      </FieldsetDisabledContext.Provider>
+    );
+  },
+);

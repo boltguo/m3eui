@@ -113,7 +113,8 @@ export interface CarouselItemSpec {
   readonly content?: React.ReactNode;
 }
 
-export interface M3ECarouselProps {
+export interface M3ECarouselProps
+  extends Omit<React.HTMLAttributes<HTMLElement>, "children"> {
   readonly items: readonly CarouselItemSpec[];
   readonly "aria-label"?: string;
   readonly variant?: CarouselVariant;
@@ -222,7 +223,7 @@ function resolveSlideGeometry(
   };
 }
 
-export function Carousel({
+export const Carousel = React.forwardRef<HTMLElement, M3ECarouselProps>(function Carousel({
   items,
   "aria-label": ariaLabel,
   variant = "multi-browse",
@@ -235,7 +236,8 @@ export function Carousel({
   loop = true,
   className,
   style,
-}: M3ECarouselProps): React.JSX.Element {
+  ...rest
+}, ref): React.JSX.Element {
   const { debugGeometry, t, direction, prefersReducedMotion: reducedMotion } = useM3ERuntime();
   const isRtl = direction === "rtl";
   const rtlSign = isRtl ? -1 : 1;
@@ -700,6 +702,8 @@ export function Carousel({
 
   return (
     <section
+      {...rest}
+      ref={ref}
       aria-roledescription={t("carousel.roleDescription")}
       aria-label={resolvedAriaLabel}
       data-variant={variant}
@@ -917,4 +921,4 @@ export function Carousel({
       </p>
     </section>
   );
-}
+});

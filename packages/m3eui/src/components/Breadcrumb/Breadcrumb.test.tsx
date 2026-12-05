@@ -15,6 +15,7 @@ describe("Breadcrumb", () => {
         <PausedWrapper locale="zh-CN">
           <Breadcrumb
             ref={navRef}
+            data-testid="crumbs"
             items={[
               { key: "home", label: "首页", href: "/" },
               { key: "comp", label: "组件", href: "/components" },
@@ -26,6 +27,7 @@ describe("Breadcrumb", () => {
     });
 
     expect(navRef.current).toBe(dom.container.querySelector("nav.m3e-breadcrumb"));
+    expect(navRef.current?.dataset.testid).toBe("crumbs");
     const breadcrumbOl = dom.container.querySelector("nav.m3e-breadcrumb > ol");
     expect(breadcrumbOl).not.toBeNull();
     const lastCrumbLink = breadcrumbOl?.querySelector(

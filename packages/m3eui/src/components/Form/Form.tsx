@@ -5,6 +5,7 @@ import { Fieldset as BaseFieldset } from "@base-ui/react/fieldset";
 import { Form as BaseForm } from "@base-ui/react/form";
 import { useM3EI18n } from "../../context/M3EContext.js";
 import { FieldsetDisabledContext, useFieldsetDisabled } from "../../internal/fieldOutline.js";
+import { joinIds } from "../../internal/formField.js";
 
 export interface M3EFormProps
   extends Omit<React.FormHTMLAttributes<HTMLFormElement>, "onSubmit"> {
@@ -75,7 +76,8 @@ export const Form = React.forwardRef<HTMLFormElement, M3EFormProps>(function For
   );
 });
 
-export interface M3EFieldsetProps {
+export interface M3EFieldsetProps
+  extends Omit<React.FieldsetHTMLAttributes<HTMLFieldSetElement>, "children"> {
   readonly legend: React.ReactNode;
   readonly description?: React.ReactNode;
   readonly disabled?: boolean;
@@ -95,6 +97,8 @@ export const Fieldset = React.forwardRef<HTMLFieldSetElement, M3EFieldsetProps>(
       children,
       className,
       style,
+      "aria-describedby": ariaDescribedBy,
+      ...rest
     },
     ref,
   ): React.JSX.Element {
@@ -104,9 +108,10 @@ export const Fieldset = React.forwardRef<HTMLFieldSetElement, M3EFieldsetProps>(
     return (
       <FieldsetDisabledContext.Provider value={isDisabled}>
         <BaseFieldset.Root
+          {...rest}
           ref={ref}
           disabled={isDisabled}
-          aria-describedby={description ? descId : undefined}
+          aria-describedby={joinIds(ariaDescribedBy, description ? descId : undefined)}
           className={className ? `m3e-fieldset ${className}` : "m3e-fieldset"}
           data-variant={variant}
           style={style}

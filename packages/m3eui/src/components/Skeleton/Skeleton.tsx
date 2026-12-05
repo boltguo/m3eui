@@ -4,7 +4,8 @@ import * as React from "react";
 import { type M3EShapeName, getMaterialShape } from "../../tokens/shapes.js";
 import { SkeletonBase } from "../../internal/skeletonBase.js";
 
-export interface M3ESkeletonProps {
+export interface M3ESkeletonProps
+  extends Omit<React.HTMLAttributes<HTMLElement>, "className" | "style"> {
   readonly variant?: "text" | "rectangular" | "rounded" | "circular";
   readonly shape?: M3EShapeName;
   readonly width?: number | string;
@@ -18,15 +19,19 @@ function toCssSize(value: number | string): string {
   return typeof value === "number" ? `${value}px` : value;
 }
 
-export function Skeleton({
-  variant = "rounded",
-  shape,
-  width,
-  height,
-  animated = true,
-  className,
-  style,
-}: M3ESkeletonProps): React.JSX.Element {
+export const Skeleton = React.forwardRef<HTMLSpanElement | SVGSVGElement, M3ESkeletonProps>(function Skeleton(
+  {
+    variant = "rounded",
+    shape,
+    width,
+    height,
+    animated = true,
+    className,
+    style,
+    ...rest
+  },
+  ref,
+): React.JSX.Element {
   if (shape) {
     const resolvedWidth =
       width !== undefined
@@ -48,6 +53,8 @@ export function Skeleton({
 
     return (
       <svg
+        {...(rest as React.SVGProps<SVGSVGElement>)}
+        ref={ref as React.Ref<SVGSVGElement>}
         width="100%"
         height="100%"
         viewBox="0 0 100 100"
@@ -72,6 +79,8 @@ export function Skeleton({
 
   return (
     <SkeletonBase
+      {...rest}
+      ref={ref as React.Ref<HTMLSpanElement>}
       variant={variant}
       width={width}
       height={height}
@@ -80,4 +89,4 @@ export function Skeleton({
       style={style}
     />
   );
-}
+});

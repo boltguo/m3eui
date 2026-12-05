@@ -2,7 +2,7 @@ import { act } from "react";
 import { describe, expect, it } from "vitest";
 import { PausedWrapper, setupDomTest } from "../../__tests__/domHarness.js";
 import { M3EProvider } from "../../context/M3EProvider.js";
-import { FileUpload } from "./FileUpload.js";
+import { FileUpload, FileUploadDropzone } from "./FileUpload.js";
 
 describe("FileUpload", () => {
   const dom = setupDomTest();
@@ -74,5 +74,21 @@ describe("FileUpload", () => {
     const uploadText = dom.container.querySelector(".m3e-file-upload")?.textContent ?? "";
     expect(uploadText).toContain("b.txt");
     expect(uploadText).not.toContain("a.txt");
+  });
+
+  it("forwards refs and passes DOM props", () => {
+    const uploadRef = { current: null as HTMLDivElement | null };
+    const dropzoneRef = { current: null as HTMLDivElement | null };
+    act(() => {
+      dom.root.render(
+        <PausedWrapper locale="en-US">
+          <FileUpload ref={uploadRef} data-testid="upload" />
+          <FileUploadDropzone ref={dropzoneRef} data-testid="dropzone" onFilesAccepted={() => {}} />
+        </PausedWrapper>,
+      );
+    });
+    expect(uploadRef.current?.dataset.testid).toBe("upload");
+    expect(dropzoneRef.current?.dataset.testid).toBe("dropzone");
+    expect(dropzoneRef.current?.classList.contains("m3e-dropzone")).toBe(true);
   });
 });

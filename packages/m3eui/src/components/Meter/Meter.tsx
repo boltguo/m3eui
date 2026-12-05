@@ -8,7 +8,11 @@ import {
 import { useM3EI18n } from "../../context/M3EContext.js";
 import { useM3EScalarSpringEffect } from "../../hooks/useM3ESpring.js";
 
-export interface M3EMeterProps {
+export interface M3EMeterProps
+  extends Omit<
+    React.HTMLAttributes<HTMLDivElement>,
+    "children" | "className" | "style"
+  > {
   readonly id?: string;
   readonly value: number;
   readonly min?: number;
@@ -41,6 +45,7 @@ export const Meter = React.forwardRef<HTMLDivElement, M3EMeterProps>(function Me
     valueText,
     className,
     style,
+    ...rest
   },
   ref,
 ): React.JSX.Element {
@@ -76,6 +81,7 @@ export const Meter = React.forwardRef<HTMLDivElement, M3EMeterProps>(function Me
 
   return (
     <BaseMeter.Root
+      {...rest}
       ref={ref}
       id={id}
       value={value}

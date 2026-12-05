@@ -1,6 +1,6 @@
 import * as React from "react";
 import { act } from "react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { PausedWrapper, setupDomTest } from "../../__tests__/domHarness.js";
 import { jaJPMessages } from "../../i18n/index.js";
 import { TextField } from "./TextField.js";
@@ -135,5 +135,39 @@ describe("TextField", () => {
       firstInput.focus();
     });
     expect(outlines[0]!.hasAttribute("data-floating")).toBe(true);
+  });
+
+  it("passes DOM props to the input, merges onBlur, and describes affixes", () => {
+    const ref = { current: null as HTMLInputElement | null };
+    const onBlur = vi.fn();
+    act(() => {
+      dom.root.render(
+        <PausedWrapper locale="en-US">
+          <TextField
+            ref={ref}
+            label="Price"
+            prefixText="$"
+            suffixText="USD"
+            description="Before tax"
+            data-testid="price"
+            aria-describedby="external"
+            onBlur={onBlur}
+          />
+        </PausedWrapper>,
+      );
+    });
+    const input = ref.current!;
+    expect(input.dataset.testid).toBe("price");
+    act(() => {
+      input.focus();
+      input.blur();
+    });
+    expect(onBlur).toHaveBeenCalledTimes(1);
+    const describedBy = input.getAttribute("aria-describedby")!.split(" ");
+    expect(describedBy[0]).toBe("external");
+    const described = describedBy
+      .slice(1)
+      .map((id) => document.getElementById(id)?.textContent);
+    expect(described).toEqual(expect.arrayContaining(["$", "USD", "Before tax"]));
   });
 });

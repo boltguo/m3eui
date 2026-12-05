@@ -18,6 +18,7 @@ import {
   CircularWavyProgressIndicator,
   LinearWavyProgressIndicator,
 } from "../../internal/wavyProgress.js";
+import { assignRef } from "../../internal/assignRef.js";
 
 const CIRCULAR_INDETERMINATE_DURATION_MS = 6000;
 const CIRCULAR_STEP_DURATION_MS = 1500;
@@ -93,7 +94,11 @@ function resolveCircularSizeSpec(
   };
 }
 
-interface ProgressBaseProps {
+interface ProgressBaseProps
+  extends Omit<
+    React.HTMLAttributes<HTMLDivElement>,
+    "children" | "className" | "style" | "defaultValue"
+  > {
   readonly value?: number | null;
   readonly indeterminate?: boolean;
   readonly paused?: boolean;
@@ -122,31 +127,41 @@ export type M3ELinearProgressIndicatorProps =
   | M3ELinearProgressIndicatorFlatProps
   | M3ELinearProgressIndicatorWavyProps;
 
-export function LinearProgressIndicator(
-  props: M3ELinearProgressIndicatorProps,
-): React.JSX.Element {
-  if (!props.wavy) return <FlatLinearProgressIndicator {...props} />;
+export const LinearProgressIndicator = React.forwardRef<
+  HTMLDivElement,
+  M3ELinearProgressIndicatorProps
+>(function LinearProgressIndicator(props, ref): React.JSX.Element {
+  if (!props.wavy) return <FlatLinearProgressIndicator {...props} ref={ref} />;
   const { wavy: _wavy, indeterminate, value, ...rest } = props;
   return (
     <LinearWavyProgressIndicator
       {...rest}
+      ref={ref}
       value={indeterminate ? null : value}
     />
   );
-}
+});
 
-function FlatLinearProgressIndicator({
-  id,
-  value,
-  indeterminate = false,
-  paused: pausedProp,
-  thickness = "standard",
-  label,
-  showValue = false,
-  "aria-label": ariaLabel,
-  className,
-  style,
-}: M3ELinearProgressIndicatorFlatProps): React.JSX.Element {
+const FlatLinearProgressIndicator = React.forwardRef<
+  HTMLDivElement,
+  M3ELinearProgressIndicatorFlatProps
+>(function FlatLinearProgressIndicator(
+  {
+    wavy: _wavy,
+    id,
+    value,
+    indeterminate = false,
+    paused: pausedProp,
+    thickness = "standard",
+    label,
+    showValue = false,
+    "aria-label": ariaLabel,
+    className,
+    style,
+    ...rest
+  },
+  ref,
+): React.JSX.Element {
   const {
     direction,
     locale,
@@ -324,6 +339,8 @@ function FlatLinearProgressIndicator({
 
   return (
     <BaseProgress.Root
+      {...rest}
+      ref={ref}
       id={id}
       value={isIndet ? null : Math.round(clampedPct)}
       min={0}
@@ -443,7 +460,7 @@ function FlatLinearProgressIndicator({
       </BaseProgress.Track>
     </BaseProgress.Root>
   );
-}
+});
 
 export interface M3ECircularProgressIndicatorFlatProps extends ProgressBaseProps {
   readonly wavy?: false;
@@ -468,32 +485,42 @@ export type M3ECircularProgressIndicatorProps =
   | M3ECircularProgressIndicatorFlatProps
   | M3ECircularProgressIndicatorWavyProps;
 
-export function CircularProgressIndicator(
-  props: M3ECircularProgressIndicatorProps,
-): React.JSX.Element {
-  if (!props.wavy) return <FlatCircularProgressIndicator {...props} />;
+export const CircularProgressIndicator = React.forwardRef<
+  HTMLDivElement,
+  M3ECircularProgressIndicatorProps
+>(function CircularProgressIndicator(props, ref): React.JSX.Element {
+  if (!props.wavy) return <FlatCircularProgressIndicator {...props} ref={ref} />;
   const { wavy: _wavy, indeterminate, value, ...rest } = props;
   return (
     <CircularWavyProgressIndicator
       {...rest}
+      ref={ref}
       value={indeterminate ? null : value}
     />
   );
-}
+});
 
-function FlatCircularProgressIndicator({
-  id,
-  value,
-  indeterminate = false,
-  paused: pausedProp,
-  size = 40,
-  strokeWidth: strokeWidthProp,
-  showValue = false,
-  showValueLabel = false,
-  "aria-label": ariaLabel,
-  className,
-  style,
-}: M3ECircularProgressIndicatorFlatProps): React.JSX.Element {
+const FlatCircularProgressIndicator = React.forwardRef<
+  HTMLDivElement,
+  M3ECircularProgressIndicatorFlatProps
+>(function FlatCircularProgressIndicator(
+  {
+    wavy: _wavy,
+    id,
+    value,
+    indeterminate = false,
+    paused: pausedProp,
+    size = 40,
+    strokeWidth: strokeWidthProp,
+    showValue = false,
+    showValueLabel = false,
+    "aria-label": ariaLabel,
+    className,
+    style,
+    ...rest
+  },
+  ref,
+): React.JSX.Element {
   const {
     locale,
     paused: contextPaused,
@@ -685,7 +712,11 @@ function FlatCircularProgressIndicator({
 
   return (
     <BaseProgress.Root
-      ref={rootRef}
+      {...rest}
+      ref={(node) => {
+        rootRef.current = node;
+        assignRef(ref, node);
+      }}
       id={id}
       value={isIndet ? null : Math.round(clamped)}
       min={0}
@@ -710,7 +741,6 @@ function FlatCircularProgressIndicator({
         height={spec.size}
         viewBox={`0 0 ${spec.size} ${spec.size}`}
         className="m3e-circular-progress__svg"
-        style={isIndet ? { animation: "none" } : undefined}
         aria-hidden="true"
       >
         {isIndet ? (
@@ -736,8 +766,6 @@ function FlatCircularProgressIndicator({
               stroke="var(--m3e-color-primary)"
               strokeWidth={spec.strokeWidth}
               strokeLinecap="round"
-              className="m3e-circular-progress__indet-arc"
-              style={{ animation: "none" }}
               strokeDasharray={`${arcs.activeDashLength.toFixed(2)} ${arcs.circumference.toFixed(2)}`}
               transform={`rotate(-90 ${center} ${center})`}
             />
@@ -781,4 +809,4 @@ function FlatCircularProgressIndicator({
       ) : null}
     </BaseProgress.Root>
   );
-}
+});

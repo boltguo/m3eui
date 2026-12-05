@@ -63,6 +63,9 @@ describe("Accordion", () => {
     expect(expandBtn).not.toBeNull();
     expect(expandBtn!.getAttribute("aria-expanded")).toBe("false");
     expect(expandBtn!.textContent).toBe("Expand all");
+    const controlsId = expandBtn!.getAttribute("aria-controls");
+    expect(controlsId).toBeTruthy();
+    expect(dom.container.querySelector(".m3e-accordion")?.id).toBe(controlsId);
 
     act(() => {
       expandBtn!.click();
@@ -99,5 +102,29 @@ describe("Accordion", () => {
       trigger.click();
     });
     expect(parseFloat(firstItem.style.marginBlock)).toBe(0);
+  });
+
+  it("forwards ref and DOM props to the root element", () => {
+    const ref = { current: null as HTMLDivElement | null };
+    const items = [{ value: "one", title: "Item 1", content: "Body 1" }];
+    act(() => {
+      dom.root.render(
+        <PausedWrapper locale="en-US">
+          <Accordion ref={ref} data-testid="acc" items={items} />
+        </PausedWrapper>,
+      );
+    });
+    expect(ref.current?.dataset.testid).toBe("acc");
+    expect(ref.current?.classList.contains("m3e-accordion")).toBe(true);
+
+    act(() => {
+      dom.root.render(
+        <PausedWrapper locale="en-US">
+          <Accordion ref={ref} data-testid="acc" showExpandAll items={items} />
+        </PausedWrapper>,
+      );
+    });
+    expect(ref.current?.classList.contains("m3e-accordion-group")).toBe(true);
+    expect(ref.current?.dataset.testid).toBe("acc");
   });
 });

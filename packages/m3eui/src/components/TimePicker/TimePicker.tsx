@@ -22,7 +22,8 @@ import {
   FieldTrigger,
   PickerFieldFrame,
 } from "../../internal/pickerField.js";
-import { useFormReset } from "../../internal/formField.js";
+import { assignRef } from "../../internal/assignRef.js";
+import { joinIds, useFormReset } from "../../internal/formField.js";
 import { ClockIcon } from "../../internal/icons.js";
 import { useAdaptivePositionMethod } from "../../internal/positionMethod.js";
 import { mergeInteractionHandlers, useM3ERipple } from "../../internal/ripple.js";
@@ -48,7 +49,11 @@ export function formatPlainTime(hour24: number, minute: number): string {
   return `${h}:${m}`;
 }
 
-export interface M3ETimePickerProps {
+export interface M3ETimePickerProps
+  extends Omit<
+    React.HTMLAttributes<HTMLDivElement>,
+    "children" | "defaultValue" | "onChange" | "title" | "inputMode"
+  > {
   readonly value?: PlainTimeString;
   readonly defaultValue?: PlainTimeString;
   readonly onValueChange?: (value: string) => void;
@@ -187,7 +192,7 @@ function KeyboardIconSvg() {
   );
 }
 
-export function TimePicker({
+export const TimePicker = React.forwardRef<HTMLDivElement, M3ETimePickerProps>(function TimePicker({
   value: controlledValue,
   defaultValue = "09:30",
   onValueChange,
@@ -201,7 +206,8 @@ export function TimePicker({
   titleId,
   className,
   style,
-}: M3ETimePickerProps): React.JSX.Element {
+  ...rest
+}, ref): React.JSX.Element {
   const { locale, t } = useM3EI18n();
   const use24Hour = use24HourProp ?? getLocaleUses24Hour(locale);
   const resolvedTitle = title ?? t("timePicker.title");
@@ -382,7 +388,11 @@ export function TimePicker({
 
   return (
     <div
-      ref={rootRef}
+      {...rest}
+      ref={(node) => {
+        rootRef.current = node;
+        assignRef(ref, node);
+      }}
       className={className ? `m3e-time-picker ${className}` : "m3e-time-picker"}
       data-variant={variant !== "standard" ? variant : undefined}
       style={{
@@ -956,9 +966,10 @@ export function TimePicker({
       )}
     </div>
   );
-}
+});
 
-export interface M3ETimePickerFieldProps {
+export interface M3ETimePickerFieldProps
+  extends Omit<React.HTMLAttributes<HTMLButtonElement>, "children" | "defaultValue" | "onChange"> {
   readonly id?: string;
   readonly name?: string;
   readonly label?: React.ReactNode;
@@ -978,7 +989,10 @@ export interface M3ETimePickerFieldProps {
   readonly style?: React.CSSProperties;
 }
 
-export function TimePickerField({
+export const TimePickerField = React.forwardRef<
+  HTMLButtonElement,
+  M3ETimePickerFieldProps
+>(function TimePickerField({
   id,
   name,
   label,
@@ -996,7 +1010,9 @@ export function TimePickerField({
   modal = false,
   className,
   style,
-}: M3ETimePickerFieldProps): React.JSX.Element {
+  "aria-describedby": ariaDescribedBy,
+  ...rest
+}, ref): React.JSX.Element {
   const { locale, t } = useM3EI18n();
   const portalContainer = useM3EPortalContainer();
   const isDisabled = useFieldsetDisabled(disabled);
@@ -1067,9 +1083,14 @@ export function TimePickerField({
       >
         {({ triggerAriaProps }) => (
           <FieldTrigger
+            {...rest}
             modal={modal}
-            ref={triggerRef}
+            ref={(node: HTMLButtonElement | null) => {
+              triggerRef.current = node;
+              assignRef(ref, node);
+            }}
             {...triggerAriaProps}
+            aria-describedby={joinIds(ariaDescribedBy, triggerAriaProps["aria-describedby"])}
             disabled={isDisabled}
             className="m3e-select__trigger m3e-date-picker-field__trigger"
             data-variant="outlined"
@@ -1123,7 +1144,7 @@ export function TimePickerField({
       )}
     </FieldRoot>
   );
-}
+});
 
 function ModalTimePickerPopup({
   open,

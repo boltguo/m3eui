@@ -31,7 +31,8 @@ function SheetHeaderCloseButton({
 export type SheetSide = "bottom" | "start" | "end" | "right" | "left";
 export type SheetSnapPoint = number | string;
 
-export interface M3ESheetProps {
+export interface M3ESheetProps
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "children" | "title"> {
   readonly open?: boolean;
   readonly defaultOpen?: boolean;
   readonly onOpenChange?: (open: boolean) => void;
@@ -90,6 +91,7 @@ export const Sheet = React.forwardRef<HTMLDivElement, M3ESheetProps>(function Sh
     footer,
     className,
     style,
+    ...rest
   },
   ref,
 ): React.JSX.Element {
@@ -150,6 +152,7 @@ export const Sheet = React.forwardRef<HTMLDivElement, M3ESheetProps>(function Sh
           data-non-modal={isNonModal ? "" : undefined}
         >
           <BaseDrawer.Popup
+            {...rest}
             ref={ref}
             aria-label={ariaLabel ?? (!title ? t("sheet.ariaLabel") : undefined)}
             className={

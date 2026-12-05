@@ -60,6 +60,7 @@ describe("Dialog", () => {
               popupEl = el;
             }}
             open
+            data-testid="dlg"
             title="Ref Dialog"
           >
             Body
@@ -70,6 +71,7 @@ describe("Dialog", () => {
 
     expect(popupEl).toBeInstanceOf(HTMLDivElement);
     expect(popupEl!.classList.contains("m3e-dialog__popup")).toBe(true);
+    expect(popupEl!.dataset.testid).toBe("dlg");
   });
 
   it("supports fullScreen always and mobile modes and defaults close button for fullScreen", () => {

@@ -600,7 +600,8 @@ export interface FABMenuItemSpec {
   readonly onSelect?: () => void;
 }
 
-export interface M3EFABMenuProps {
+export interface M3EFABMenuProps
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "children" | "defaultValue"> {
   readonly items: readonly FABMenuItemSpec[];
   readonly size?: ToggleFabSize;
   readonly open?: boolean;
@@ -767,7 +768,7 @@ function StaggeredFabMenuItem({
   );
 }
 
-export function FABMenu({
+export const FABMenu = React.forwardRef<HTMLDivElement, M3EFABMenuProps>(function FABMenu({
   items,
   size = "md",
   open: controlledOpen,
@@ -777,7 +778,8 @@ export function FABMenu({
   triggerLabel,
   className,
   style,
-}: M3EFABMenuProps): React.JSX.Element {
+  ...rest
+}, ref): React.JSX.Element {
   const { debugGeometry, t } = useM3ERuntime();
   const resolvedTriggerLabel = triggerLabel ?? t("fabMenu.triggerOpen");
   const [uncontrolledOpen, setUncontrolledOpen] =
@@ -895,87 +897,94 @@ export function FABMenu({
   const customIconOpacity = Math.max(0, Math.min(1, 1 - clampedMorph * 1.4));
   const closeIconOpacity = Math.max(0, Math.min(1, (clampedMorph - 0.2) / 0.8));
 
+  const rootHandlers: React.HTMLAttributes<HTMLDivElement> = {
+    onBlur: (e) => {
+      if (!isOpen) return;
+      const nextFocused = e.relatedTarget as Node | null;
+      if (nextFocused) {
+        if (!e.currentTarget.contains(nextFocused)) {
+          setOpen(false);
+        }
+        return;
+      }
+      const root = e.currentTarget;
+      queueMicrotask(() => {
+        if (
+          typeof document !== "undefined" &&
+          document.activeElement &&
+          !root.contains(document.activeElement)
+        ) {
+          setOpen(false);
+        }
+      });
+    },
+    onKeyDown: (e) => {
+      if (e.key === "Escape" && isOpen) {
+        e.stopPropagation();
+        setOpen(false);
+        triggerRef.current?.focus();
+        return;
+      }
+      if (items.length === 0) return;
+      if (e.target === triggerRef.current) {
+        if (e.key === "ArrowUp") {
+          e.preventDefault();
+          if (!isOpen) {
+            setOpen(true);
+            queueMicrotask(() => focusEnabledItemFrom(items.length - 1, -1));
+          } else {
+            focusEnabledItemFrom(items.length - 1, -1);
+          }
+        } else if (e.key === "ArrowDown") {
+          e.preventDefault();
+          if (!isOpen) {
+            setOpen(true);
+            queueMicrotask(() => focusEnabledItemFrom(0, 1));
+          } else {
+            focusEnabledItemFrom(0, 1);
+          }
+        }
+        return;
+      }
+      if (!isOpen) return;
+      const domFocusedIdx =
+        typeof document !== "undefined"
+          ? itemRefs.current.indexOf(
+              document.activeElement as HTMLButtonElement,
+            )
+          : -1;
+      const currentIdx = domFocusedIdx >= 0 ? domFocusedIdx : activeIndex;
+      if (e.key === "ArrowUp") {
+        e.preventDefault();
+        focusEnabledItemFrom(currentIdx - 1, -1);
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        focusEnabledItemFrom(currentIdx + 1, 1);
+      } else if (e.key === "Home") {
+        e.preventDefault();
+        focusEnabledItemFrom(0, 1);
+      } else if (e.key === "End") {
+        e.preventDefault();
+        focusEnabledItemFrom(items.length - 1, -1);
+      }
+    },
+  };
+
   return (
     <div
-      ref={rootRef}
+      {...mergeProps<"div">(rest, rootHandlers)}
+      ref={(node) => {
+        rootRef.current = node;
+        assignRef(ref, node);
+      }}
       className={className ? `m3e-fab-menu ${className}` : "m3e-fab-menu"}
       data-open={isOpen ? "" : undefined}
       style={{ flexDirection: "column-reverse", ...style }}
-      onBlur={(e) => {
-        if (!isOpen) return;
-        const nextFocused = e.relatedTarget as Node | null;
-        if (nextFocused) {
-          if (!e.currentTarget.contains(nextFocused)) {
-            setOpen(false);
-          }
-          return;
-        }
-        const root = e.currentTarget;
-        queueMicrotask(() => {
-          if (
-            typeof document !== "undefined" &&
-            document.activeElement &&
-            !root.contains(document.activeElement)
-          ) {
-            setOpen(false);
-          }
-        });
-      }}
-      onKeyDown={(e) => {
-        if (e.key === "Escape" && isOpen) {
-          e.stopPropagation();
-          setOpen(false);
-          triggerRef.current?.focus();
-          return;
-        }
-        if (items.length === 0) return;
-        if (e.target === triggerRef.current) {
-          if (e.key === "ArrowUp") {
-            e.preventDefault();
-            if (!isOpen) {
-              setOpen(true);
-              queueMicrotask(() => focusEnabledItemFrom(items.length - 1, -1));
-            } else {
-              focusEnabledItemFrom(items.length - 1, -1);
-            }
-          } else if (e.key === "ArrowDown") {
-            e.preventDefault();
-            if (!isOpen) {
-              setOpen(true);
-              queueMicrotask(() => focusEnabledItemFrom(0, 1));
-            } else {
-              focusEnabledItemFrom(0, 1);
-            }
-          }
-          return;
-        }
-        if (!isOpen) return;
-        const domFocusedIdx =
-          typeof document !== "undefined"
-            ? itemRefs.current.indexOf(
-                document.activeElement as HTMLButtonElement,
-              )
-            : -1;
-        const currentIdx = domFocusedIdx >= 0 ? domFocusedIdx : activeIndex;
-        if (e.key === "ArrowUp") {
-          e.preventDefault();
-          focusEnabledItemFrom(currentIdx - 1, -1);
-        } else if (e.key === "ArrowDown") {
-          e.preventDefault();
-          focusEnabledItemFrom(currentIdx + 1, 1);
-        } else if (e.key === "Home") {
-          e.preventDefault();
-          focusEnabledItemFrom(0, 1);
-        } else if (e.key === "End") {
-          e.preventDefault();
-          focusEnabledItemFrom(items.length - 1, -1);
-        }
-      }}
     >
       <button
         ref={triggerRef}
         type="button"
-        aria-label={isOpen ? t("fabMenu.triggerClose") : resolvedTriggerLabel}
+        aria-label={isOpen ? (triggerLabel ?? t("fabMenu.triggerClose")) : resolvedTriggerLabel}
         aria-expanded={isOpen}
         aria-haspopup="menu"
         aria-controls={menuListId}
@@ -1081,4 +1090,4 @@ export function FABMenu({
       </div>
     </div>
   );
-}
+});

@@ -77,4 +77,23 @@ describe("ColorPicker", () => {
     );
     expect(picker).not.toBeNull();
   });
+
+  it("forwards refs and passes DOM props", () => {
+    const pickerRef = { current: null as HTMLDivElement | null };
+    const swatchRef = { current: null as HTMLDivElement | null };
+    const fieldRef = { current: null as HTMLButtonElement | null };
+    act(() => {
+      dom.root.render(
+        <PausedWrapper locale="en-US">
+          <ColorPicker ref={pickerRef} data-testid="picker" />
+          <ColorSwatch ref={swatchRef} data-testid="swatch" />
+          <ColorPickerField ref={fieldRef} label="Brand" data-testid="field" />
+        </PausedWrapper>,
+      );
+    });
+    expect(pickerRef.current?.dataset.testid).toBe("picker");
+    expect(swatchRef.current?.dataset.testid).toBe("swatch");
+    expect(fieldRef.current?.tagName).toBe("BUTTON");
+    expect(fieldRef.current?.dataset.testid).toBe("field");
+  });
 });

@@ -65,6 +65,7 @@ describe("Popover", () => {
               open={open}
               onOpenChange={onOpenChange}
               aria-label="Theme preset picker"
+              data-testid="pop"
               trigger={<button type="button">Anchor</button>}
             >
               <span>Controlled body</span>
@@ -85,6 +86,7 @@ describe("Popover", () => {
     renderControlled(true);
     const popup = document.body.querySelector<HTMLElement>(".m3e-popover");
     expect(popup?.getAttribute("aria-label")).toBe("Theme preset picker");
+    expect(popup?.dataset.testid).toBe("pop");
     expect(popup?.textContent).toContain("Controlled body");
   });
 });

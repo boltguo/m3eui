@@ -19,6 +19,7 @@ import type { ButtonVariant } from "../Button/Button.js";
 import { DropdownMenu, type M3EMenuItemSpec } from "../Menu/Menu.js";
 import { ChevronDownIcon } from "../../internal/icons.js";
 import { useM3ERipple } from "../../internal/ripple.js";
+import { useFieldsetDisabled } from "../../internal/fieldOutline.js";
 
 export type SplitButtonVariant = Exclude<ButtonVariant, "text">;
 
@@ -30,7 +31,8 @@ const SPLIT_BUTTON_TYPESCALE_MAP: Record<ButtonSize, string> = {
   xl: "headline-large",
 };
 
-export interface M3ESplitButtonProps {
+export interface M3ESplitButtonProps
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "children" | "onClick"> {
   readonly children: React.ReactNode;
   readonly menuItems: readonly M3EMenuItemSpec[];
   readonly variant?: SplitButtonVariant;
@@ -50,12 +52,12 @@ function formatTupleBadge(c: CornerTuple): string {
   return `${Math.round(c[0])}/${Math.round(c[1])}/${Math.round(c[2])}/${Math.round(c[3])}`;
 }
 
-export function SplitButton({
+export const SplitButton = React.forwardRef<HTMLDivElement, M3ESplitButtonProps>(function SplitButton({
   children,
   menuItems = [],
   variant = "filled",
   size = "sm",
-  disabled = false,
+  disabled: disabledProp,
   leadingIcon,
   onClick,
   open: controlledOpen,
@@ -64,8 +66,10 @@ export function SplitButton({
   menuTriggerLabel,
   className,
   style,
-}: M3ESplitButtonProps): React.JSX.Element {
+  ...rest
+}, ref): React.JSX.Element {
   const { debugGeometry, direction, t } = useM3ERuntime();
+  const disabled = useFieldsetDisabled(disabledProp);
   const resolvedMenuTriggerLabel =
     menuTriggerLabel ?? t("splitButton.moreOptions");
   const [uncontrolledOpen, setUncontrolledOpen] =
@@ -161,6 +165,8 @@ export function SplitButton({
 
   return (
     <div
+      {...rest}
+      ref={ref}
       className={
         className ? `m3e-split-button ${className}` : "m3e-split-button"
       }
@@ -271,4 +277,4 @@ export function SplitButton({
       />
     </div>
   );
-}
+});

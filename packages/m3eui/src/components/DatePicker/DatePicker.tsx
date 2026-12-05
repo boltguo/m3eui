@@ -18,7 +18,8 @@ import {
 } from "../../i18n/index.js";
 import { Button } from "../Button/Button.js";
 import { TextField } from "../TextField/TextField.js";
-import { useFormReset } from "../../internal/formField.js";
+import { assignRef } from "../../internal/assignRef.js";
+import { joinIds, useFormReset } from "../../internal/formField.js";
 import { useAdaptivePositionMethod } from "../../internal/positionMethod.js";
 import { useM3ERipple } from "../../internal/ripple.js";
 import {
@@ -47,7 +48,12 @@ export {
   type PlainDateString,
 };
 
-export interface M3EDatePickerSingleProps {
+type CalendarRootAttributes = Omit<
+  React.HTMLAttributes<HTMLDivElement>,
+  "children" | "defaultValue" | "onChange" | "title"
+>;
+
+export interface M3EDatePickerSingleProps extends CalendarRootAttributes {
   readonly mode?: "single";
   readonly value?: PlainDateString;
   readonly defaultValue?: PlainDateString;
@@ -61,7 +67,8 @@ export interface M3EDatePickerSingleProps {
   readonly style?: React.CSSProperties;
 }
 
-function SingleDatePicker({
+const SingleDatePicker = React.forwardRef<HTMLDivElement, M3EDatePickerSingleProps>(function SingleDatePicker({
+  mode: _mode,
   value: controlledValue,
   defaultValue,
   onValueChange,
@@ -72,7 +79,8 @@ function SingleDatePicker({
   title,
   className,
   style,
-}: M3EDatePickerSingleProps): React.JSX.Element {
+  ...rest
+}, ref): React.JSX.Element {
   const { locale, t } = useM3ERuntime();
   const resolvedTitle = title ?? t("datePicker.title");
   const today = React.useMemo(() => getTodayPlainDate(), []);
@@ -97,7 +105,11 @@ function SingleDatePicker({
 
   return (
     <DateCalendar
-      containerRef={calendarRef}
+      containerRef={(node) => {
+        calendarRef.current = node;
+        assignRef(ref, node);
+      }}
+      rootProps={rest}
       header={
         <>
           <div className="m3e-date-picker__eyebrow">{resolvedTitle}</div>
@@ -126,9 +138,9 @@ function SingleDatePicker({
       style={style}
     />
   );
-}
+});
 
-export interface M3EDatePickerRangeProps {
+export interface M3EDatePickerRangeProps extends CalendarRootAttributes {
   readonly mode: "range";
   readonly value?: PlainDateRange;
   readonly defaultValue?: PlainDateRange;
@@ -154,7 +166,11 @@ function getDefaultRange(): PlainDateRange {
   };
 }
 
-function RangeDatePicker({
+const RangeDatePicker = React.forwardRef<
+  HTMLDivElement,
+  Omit<M3EDatePickerRangeProps, "mode"> & { readonly mode?: "range" }
+>(function RangeDatePicker({
+  mode: _mode,
   value: controlledRange,
   defaultValue,
   onValueChange,
@@ -165,7 +181,8 @@ function RangeDatePicker({
   title,
   className,
   style,
-}: Omit<M3EDatePickerRangeProps, "mode">): React.JSX.Element {
+  ...rest
+}, ref): React.JSX.Element {
   const { locale, t } = useM3ERuntime();
   const resolvedTitle = title ?? t("datePicker.rangeTitle");
   const today = React.useMemo(() => getTodayPlainDate(), []);
@@ -259,7 +276,11 @@ function RangeDatePicker({
 
   return (
     <DateCalendar
-      containerRef={calendarRef}
+      containerRef={(node) => {
+        calendarRef.current = node;
+        assignRef(ref, node);
+      }}
+      rootProps={rest}
       range
       header={
         <>
@@ -291,9 +312,10 @@ function RangeDatePicker({
       style={style}
     />
   );
-}
+});
 
-interface DatePickerFieldBaseProps {
+interface DatePickerFieldBaseProps
+  extends Omit<React.HTMLAttributes<HTMLButtonElement>, "children" | "defaultValue" | "onChange"> {
   readonly id?: string;
   readonly name?: string;
   readonly label?: React.ReactNode;
@@ -362,6 +384,8 @@ function DatePickerFieldShell({
   className,
   style,
   triggerRef,
+  forwardedRef,
+  "aria-describedby": ariaDescribedBy,
   hasValue,
   hiddenValue,
   hiddenPattern,
@@ -370,11 +394,13 @@ function DatePickerFieldShell({
   popupAriaLabel,
   renderModal,
   renderPopover,
+  ...triggerProps
 }: Omit<
   DatePickerFieldBaseProps,
   "minDate" | "maxDate" | "isDateDisabled"
 > & {
   readonly triggerRef: React.RefObject<HTMLButtonElement | null>;
+  readonly forwardedRef: React.ForwardedRef<HTMLButtonElement>;
   readonly hasValue: boolean;
   readonly hiddenValue: string;
   readonly hiddenPattern?: string;
@@ -435,9 +461,14 @@ function DatePickerFieldShell({
       >
         {({ triggerAriaProps }) => (
           <FieldTrigger
+            {...triggerProps}
             modal={modal}
-            ref={triggerRef}
+            ref={(node: HTMLButtonElement | null) => {
+              triggerRef.current = node;
+              assignRef(forwardedRef, node);
+            }}
             {...triggerAriaProps}
+            aria-describedby={joinIds(ariaDescribedBy, triggerAriaProps["aria-describedby"])}
             disabled={isDisabled}
             className="m3e-select__trigger m3e-date-picker-field__trigger"
             data-variant="outlined"
@@ -483,7 +514,11 @@ function DatePickerFieldShell({
   );
 }
 
-function SingleDatePickerField({
+const SingleDatePickerField = React.forwardRef<
+  HTMLButtonElement,
+  M3EDatePickerFieldSingleProps
+>(function SingleDatePickerField({
+  mode: _mode,
   value: controlledValue,
   defaultValue,
   onValueChange,
@@ -491,7 +526,7 @@ function SingleDatePickerField({
   maxDate,
   isDateDisabled,
   ...shellProps
-}: M3EDatePickerFieldSingleProps): React.JSX.Element {
+}, ref): React.JSX.Element {
   const { locale, t } = useM3ERuntime();
   const today = React.useMemo(() => getTodayPlainDate(), []);
   const [defaultIso] = React.useState<string>(() =>
@@ -520,6 +555,7 @@ function SingleDatePickerField({
     <DatePickerFieldShell
       {...shellProps}
       triggerRef={triggerRef}
+      forwardedRef={ref}
       hasValue={parsed !== null}
       hiddenValue={parsed ? currentIso : ""}
       displayText={parsed ? formatLocalizedFullDate(locale, parsed) : ""}
@@ -549,9 +585,13 @@ function SingleDatePickerField({
       )}
     />
   );
-}
+});
 
-function RangeDatePickerField({
+const RangeDatePickerField = React.forwardRef<
+  HTMLButtonElement,
+  M3EDatePickerFieldRangeProps
+>(function RangeDatePickerField({
+  mode: _mode,
   value: controlledRange,
   defaultValue,
   onValueChange,
@@ -559,7 +599,7 @@ function RangeDatePickerField({
   maxDate,
   isDateDisabled,
   ...shellProps
-}: Omit<M3EDatePickerFieldRangeProps, "mode">): React.JSX.Element {
+}, ref): React.JSX.Element {
   const { locale, t } = useM3ERuntime();
   const [defaultRange] = React.useState<PlainDateRange>(
     () => defaultValue ?? getDefaultRange(),
@@ -600,6 +640,7 @@ function RangeDatePickerField({
     <DatePickerFieldShell
       {...shellProps}
       triggerRef={triggerRef}
+      forwardedRef={ref}
       hasValue={!isEmpty}
       hiddenValue={isEmpty ? "" : `${activeRange.start}/${activeRange.end}`}
       hiddenPattern={
@@ -633,7 +674,7 @@ function RangeDatePickerField({
       )}
     />
   );
-}
+});
 
 interface ModalDatePickerPopupProps {
   readonly open: boolean;
@@ -864,23 +905,25 @@ const EMPTY_RANGE: PlainDateRange = { start: "", end: "" };
 export type M3EDatePickerProps =
   M3EDatePickerSingleProps | M3EDatePickerRangeProps;
 
-export function DatePicker(props: M3EDatePickerProps): React.JSX.Element {
-  return props.mode === "range" ? (
-    <RangeDatePicker {...props} />
-  ) : (
-    <SingleDatePicker {...props} />
-  );
-}
+export const DatePicker = React.forwardRef<HTMLDivElement, M3EDatePickerProps>(
+  function DatePicker(props, ref) {
+    return props.mode === "range" ? (
+      <RangeDatePicker {...props} ref={ref} />
+    ) : (
+      <SingleDatePicker {...props} ref={ref} />
+    );
+  },
+);
 
 export type M3EDatePickerFieldProps =
   M3EDatePickerFieldSingleProps | M3EDatePickerFieldRangeProps;
 
-export function DatePickerField(
-  props: M3EDatePickerFieldProps,
-): React.JSX.Element {
-  return props.mode === "range" ? (
-    <RangeDatePickerField {...props} />
-  ) : (
-    <SingleDatePickerField {...props} />
-  );
-}
+export const DatePickerField = React.forwardRef<HTMLButtonElement, M3EDatePickerFieldProps>(
+  function DatePickerField(props, ref) {
+    return props.mode === "range" ? (
+      <RangeDatePickerField {...props} ref={ref} />
+    ) : (
+      <SingleDatePickerField {...props} ref={ref} />
+    );
+  },
+);

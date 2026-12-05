@@ -50,7 +50,8 @@ export interface M3EDropdownMenuProps {
   readonly align?: "start" | "center" | "end";
 }
 
-export interface M3EContextMenuProps {
+export interface M3EContextMenuProps
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {
   readonly children: React.ReactNode;
   readonly items: readonly M3EMenuItemSpec[];
   readonly theme?: M3EMenuTheme;
@@ -475,19 +476,22 @@ export function DropdownMenu({
   );
 }
 
-export function ContextMenu({
+export const ContextMenu = React.forwardRef<HTMLDivElement, M3EContextMenuProps>(function ContextMenu({
   children,
   items,
   theme = "standard",
   variant = "segmented",
   className,
   style,
-}: M3EContextMenuProps): React.JSX.Element {
+  ...rest
+}, ref): React.JSX.Element {
   const portalContainer = useM3EPortalContainer();
 
   return (
     <BaseContextMenu.Root>
       <BaseContextMenu.Trigger
+        {...rest}
+        ref={ref}
         className={
           className
             ? `m3e-context-menu__trigger ${className}`
@@ -509,4 +513,4 @@ export function ContextMenu({
       </BaseContextMenu.Portal>
     </BaseContextMenu.Root>
   );
-}
+});

@@ -20,7 +20,8 @@ const TabsContext = React.createContext<TabsContextValue>({
   scrollable: false,
 });
 
-export interface M3ETabsProps<Value extends string | number = string> {
+export interface M3ETabsProps<Value extends string | number = string>
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "children" | "defaultValue"> {
   readonly children: React.ReactNode;
   readonly value?: Value;
   readonly defaultValue?: Value;
@@ -31,7 +32,8 @@ export interface M3ETabsProps<Value extends string | number = string> {
   readonly style?: React.CSSProperties;
 }
 
-export interface M3ETabsListProps {
+export interface M3ETabsListProps
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {
   readonly children: React.ReactNode;
   readonly scrollable?: boolean;
   readonly activateOnFocus?: boolean;
@@ -41,7 +43,8 @@ export interface M3ETabsListProps {
   readonly style?: React.CSSProperties;
 }
 
-export interface M3ETabProps<Value extends string | number = string> {
+export interface M3ETabProps<Value extends string | number = string>
+  extends Omit<React.HTMLAttributes<HTMLButtonElement>, "children"> {
   readonly value: Value;
   readonly children: React.ReactNode;
   readonly icon?: React.ReactNode;
@@ -51,7 +54,8 @@ export interface M3ETabProps<Value extends string | number = string> {
   readonly style?: React.CSSProperties;
 }
 
-export interface M3ETabsPanelProps<Value extends string | number = string> {
+export interface M3ETabsPanelProps<Value extends string | number = string>
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {
   readonly value: Value;
   readonly children: React.ReactNode;
   readonly keepMounted?: boolean;
@@ -69,6 +73,7 @@ function TabsInner<Value extends string | number = string>(
     scrollable = false,
     className,
     style,
+    ...rest
   }: M3ETabsProps<Value>,
   ref: React.ForwardedRef<HTMLDivElement>,
 ): React.JSX.Element {
@@ -80,6 +85,7 @@ function TabsInner<Value extends string | number = string>(
   return (
     <TabsContext.Provider value={ctxValue}>
       <BaseTabs.Root
+        {...rest}
         ref={ref}
         value={value}
         defaultValue={defaultValue}
@@ -114,6 +120,7 @@ export const TabsList = React.forwardRef<HTMLDivElement, M3ETabsListProps>(
       "aria-label": ariaLabel,
       className,
       style,
+      ...rest
     },
     ref,
   ): React.JSX.Element {
@@ -164,13 +171,7 @@ export const TabsList = React.forwardRef<HTMLDivElement, M3ETabsListProps>(
 
     syncActiveTab();
     if (typeof document !== "undefined" && document.fonts?.ready) {
-      void document.fonts.ready.then(() => {
-        if (cancelled) return;
-        syncActiveTab();
-        if (typeof window !== "undefined") {
-          window.dispatchEvent(new Event("resize"));
-        }
-      });
+      void document.fonts.ready.then(syncActiveTab);
     }
     const mo =
       typeof MutationObserver !== "undefined"
@@ -196,6 +197,7 @@ export const TabsList = React.forwardRef<HTMLDivElement, M3ETabsListProps>(
 
   return (
     <BaseTabs.List
+      {...rest}
       ref={(node) => {
         listRef.current = node;
         assignRef(ref, node);
@@ -226,6 +228,7 @@ function TabInner<Value extends string | number = string>(
     disabled = false,
     className,
     style,
+    ...rest
   }: M3ETabProps<Value>,
   ref: React.ForwardedRef<HTMLButtonElement>,
 ): React.JSX.Element {
@@ -235,6 +238,7 @@ function TabInner<Value extends string | number = string>(
   const mergedHandlers = mergeProps<"button">(
     pressHandlers as unknown as React.ComponentPropsWithRef<"button">,
     rippleHandlers as unknown as React.ComponentPropsWithRef<"button">,
+    rest as React.ComponentPropsWithRef<"button">,
   );
 
   return (
@@ -280,11 +284,13 @@ function TabsPanelInner<Value extends string | number = string>(
     keepMounted = false,
     className,
     style,
+    ...rest
   }: M3ETabsPanelProps<Value>,
   ref: React.ForwardedRef<HTMLDivElement>,
 ): React.JSX.Element {
   return (
     <BaseTabs.Panel
+      {...rest}
       ref={ref}
       value={value}
       keepMounted={keepMounted}

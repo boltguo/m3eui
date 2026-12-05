@@ -18,6 +18,7 @@ import {
   useFieldsetDisabled,
 } from "../../internal/fieldOutline.js";
 import { assignRef } from "../../internal/assignRef.js";
+import { useFormReset } from "../../internal/formField.js";
 import { CheckIcon, ChevronDownIcon, CloseIcon } from "../../internal/icons.js";
 import { useAdaptivePositionMethod } from "../../internal/positionMethod.js";
 import { useM3ERipple } from "../../internal/ripple.js";
@@ -38,7 +39,11 @@ export interface SelectOptionGroup<Value extends string = string> {
   readonly options: readonly SelectOption<Value>[];
 }
 
-interface SelectBaseProps<Value extends string> {
+interface SelectBaseProps<Value extends string>
+  extends Omit<
+    React.HTMLAttributes<HTMLButtonElement>,
+    "children" | "defaultValue" | "defaultChecked" | "onChange" | "placeholder"
+  > {
   readonly options?: readonly SelectOption<Value>[];
   readonly groups?: readonly SelectOptionGroup<Value>[];
   readonly variant?: SelectVariant;
@@ -185,6 +190,7 @@ function SelectClearButton({
 type SelectValue<Value extends string> = Value | null | readonly Value[];
 
 const NO_VALUES: readonly never[] = [];
+const NO_OPTIONS: readonly never[] = [];
 
 function SelectInner<Value extends string = string>(
   props: M3ESelectProps<Value>,
@@ -192,7 +198,7 @@ function SelectInner<Value extends string = string>(
 ): React.JSX.Element {
   const multiple = props.multiple === true;
   const {
-    options = [],
+    options = NO_OPTIONS,
     groups,
     value: controlledValue,
     variant = "outlined",
@@ -211,7 +217,12 @@ function SelectInner<Value extends string = string>(
     "aria-label": ariaLabel,
     className,
     style,
-  } = props;
+    multiple: _multiple,
+    defaultValue: _defaultValue,
+    onValueChange: _onValueChange,
+    maxVisibleTags: _maxVisibleTags,
+    ...rest
+  } = props as M3ESelectProps<Value> & { readonly maxVisibleTags?: number };
   const defaultValue: SelectValue<Value> =
     props.defaultValue ?? (multiple ? NO_VALUES : null);
   const maxVisibleTags = props.multiple ? (props.maxVisibleTags ?? 3) : 0;
@@ -221,23 +232,16 @@ function SelectInner<Value extends string = string>(
   const isDisabled = useFieldsetDisabled(disabled);
   const resolvedPlaceholder = placeholder ?? t("select.placeholder");
   const triggerRef = React.useRef<HTMLButtonElement | null>(null);
-  const defaultValRef = React.useRef(defaultValue);
-  defaultValRef.current = defaultValue;
 
   const [isOpen, setIsOpen] = React.useState(false);
   const [uncontrolledValue, setUncontrolledValue] =
     React.useState<SelectValue<Value>>(defaultValue);
 
-  React.useEffect(() => {
-    if (controlledValue !== undefined) return;
-    const form = triggerRef.current?.closest("form");
-    if (!form) return;
-    const onReset = () => {
-      setUncontrolledValue(defaultValRef.current);
-    };
-    form.addEventListener("reset", onReset);
-    return () => form.removeEventListener("reset", onReset);
-  }, [controlledValue]);
+  useFormReset(
+    triggerRef,
+    () => setUncontrolledValue(defaultValue),
+    controlledValue === undefined,
+  );
 
   const effectiveOpen = readOnly ? false : isOpen;
   const positionMethod = useAdaptivePositionMethod(triggerRef, effectiveOpen);
@@ -425,6 +429,7 @@ function SelectInner<Value extends string = string>(
           ) : null}
 
           <BaseSelect.Trigger
+            {...rest}
             ref={(node) => {
               const btnNode =
                 node instanceof HTMLButtonElement ? node : null;

@@ -4,6 +4,7 @@ import * as React from "react";
 import { useFormReset } from "../../internal/formField.js";
 import { Combobox as BaseCombobox } from "@base-ui/react/combobox";
 import { Field as BaseField } from "@base-ui/react/field";
+import { mergeProps } from "@base-ui/react/merge-props";
 import {
   SEGMENTED_MENU_TOKENS,
   SELECT_TOKENS,
@@ -29,7 +30,11 @@ export interface ComboboxOption {
   readonly disabled?: boolean;
 }
 
-interface ComboboxBaseProps {
+interface ComboboxBaseProps
+  extends Omit<
+    React.InputHTMLAttributes<HTMLInputElement>,
+    "children" | "value" | "defaultValue" | "size" | "type"
+  > {
   readonly options: readonly ComboboxOption[];
   readonly variant?: "outlined" | "filled";
   readonly labelPosition?: "floating" | "outside";
@@ -237,6 +242,10 @@ const ComboboxInner = React.forwardRef<HTMLInputElement, M3EComboboxProps>(
       "aria-label": ariaLabel,
       className,
       style,
+      multiple: _multiple,
+      defaultValue: _defaultValue,
+      onValueChange: _onValueChange,
+      ...rest
     } = props;
 
     const { t } = useM3EI18n();
@@ -544,17 +553,22 @@ const ComboboxInner = React.forwardRef<HTMLInputElement, M3EComboboxProps>(
                           autoCorrect="off"
                           autoCapitalize="none"
                           spellCheck={false}
-                          onFocus={() => setIsFocused(true)}
-                          onBlur={() => setIsFocused(false)}
-                          onKeyDown={(e) => {
-                            if (
-                              (readOnly || isDisabled) &&
-                              (e.key === "Backspace" || e.key === "Delete")
-                            ) {
-                              e.preventDefault();
-                            }
-                          }}
                           className="m3e-combobox__input m3e-multi-combobox__input"
+                          {...mergeProps<"input">(
+                            {
+                              onFocus: () => setIsFocused(true),
+                              onBlur: () => setIsFocused(false),
+                              onKeyDown: (e) => {
+                                if (
+                                  (readOnly || isDisabled) &&
+                                  (e.key === "Backspace" || e.key === "Delete")
+                                ) {
+                                  e.preventDefault();
+                                }
+                              },
+                            },
+                            rest,
+                          )}
                         />
                       </React.Fragment>
                     )}
@@ -573,9 +587,11 @@ const ComboboxInner = React.forwardRef<HTMLInputElement, M3EComboboxProps>(
                   autoCorrect="off"
                   autoCapitalize="none"
                   spellCheck={false}
-                  onFocus={() => setIsFocused(true)}
-                  onBlur={() => setIsFocused(false)}
                   className="m3e-combobox__input"
+                  {...mergeProps<"input">(
+                    { onFocus: () => setIsFocused(true), onBlur: () => setIsFocused(false) },
+                    rest,
+                  )}
                 />
               </div>
             )}

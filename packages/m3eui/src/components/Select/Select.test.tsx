@@ -215,4 +215,17 @@ describe("Select", () => {
     expect(selectPopup?.style.padding).toBe("");
     expect(selectList?.style.padding).not.toBe("");
   });
+
+  it("forwards ref and passes DOM props to the trigger", () => {
+    const ref = React.createRef<HTMLButtonElement>();
+    act(() => {
+      dom.root.render(
+        <PausedWrapper locale="en-US">
+          <Select ref={ref} label="Fruit" options={[{ value: "a", label: "Apple" }]} data-testid="fruit" />
+        </PausedWrapper>,
+      );
+    });
+    expect(ref.current?.tagName).toBe("BUTTON");
+    expect(ref.current?.dataset.testid).toBe("fruit");
+  });
 });

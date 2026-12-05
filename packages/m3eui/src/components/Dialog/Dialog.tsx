@@ -28,7 +28,8 @@ function DialogCloseIconButton({
   );
 }
 
-export interface M3EDialogProps {
+export interface M3EDialogProps
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "children" | "title"> {
   readonly open?: boolean;
   readonly defaultOpen?: boolean;
   readonly onOpenChange?: (open: boolean) => void;
@@ -85,6 +86,7 @@ export const Dialog = React.forwardRef<HTMLDivElement, M3EDialogProps>(function 
     fullScreen = false,
     className,
     style,
+    ...rest
   },
   ref,
 ): React.JSX.Element {
@@ -111,6 +113,7 @@ export const Dialog = React.forwardRef<HTMLDivElement, M3EDialogProps>(function 
           data-fullscreen={fullScreenAttr}
         >
           <BaseDialog.Popup
+            {...rest}
             ref={ref}
             className={
               className ? `m3e-dialog__popup ${className}` : "m3e-dialog__popup"
@@ -169,8 +172,10 @@ export const AlertDialog = React.forwardRef<HTMLDivElement, M3EDialogProps>(
       children,
       actions,
       showCloseButton = false,
+      fullScreen: _fullScreen,
       className,
       style,
+      ...rest
     },
     ref,
   ): React.JSX.Element {
@@ -187,6 +192,7 @@ export const AlertDialog = React.forwardRef<HTMLDivElement, M3EDialogProps>(
           <BaseAlertDialog.Backdrop className="m3e-dialog__backdrop" />
           <BaseAlertDialog.Viewport className="m3e-dialog__viewport">
             <BaseAlertDialog.Popup
+              {...rest}
               ref={ref}
               className={
                 className

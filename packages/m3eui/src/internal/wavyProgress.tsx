@@ -15,11 +15,16 @@ import {
 } from "../tokens/wavy.js";
 import { useM3ERuntime } from "../context/M3EContext.js";
 import { useOffscreen } from "./useOffscreen.js";
+import { assignRef } from "./assignRef.js";
 
 const MAX_LINEAR_TRACK_SEGMENTS = 3;
 const MAX_LINEAR_ACTIVE_SEGMENTS = 2;
 
-export interface LinearWavyProgressIndicatorProps {
+export interface LinearWavyProgressIndicatorProps
+  extends Omit<
+    React.HTMLAttributes<HTMLDivElement>,
+    "children" | "className" | "style" | "defaultValue"
+  > {
   readonly value?: number | null;
   readonly amplitude?: number;
   readonly wavelength?: number;
@@ -31,17 +36,24 @@ export interface LinearWavyProgressIndicatorProps {
   readonly style?: React.CSSProperties;
 }
 
-export function LinearWavyProgressIndicator({
-  value = null,
-  amplitude: amplitudeOverride,
-  wavelength,
-  strokeWidth = WAVY_PROGRESS_TOKENS.strokeWidth,
-  trackGap = WAVY_PROGRESS_TOKENS.trackActiveGap,
-  paused: pausedProp,
-  "aria-label": ariaLabel,
-  className,
-  style,
-}: LinearWavyProgressIndicatorProps): React.JSX.Element {
+export const LinearWavyProgressIndicator = React.forwardRef<
+  HTMLDivElement,
+  LinearWavyProgressIndicatorProps
+>(function LinearWavyProgressIndicator(
+  {
+    value = null,
+    amplitude: amplitudeOverride,
+    wavelength,
+    strokeWidth = WAVY_PROGRESS_TOKENS.strokeWidth,
+    trackGap = WAVY_PROGRESS_TOKENS.trackActiveGap,
+    paused: pausedProp,
+    "aria-label": ariaLabel,
+    className,
+    style,
+    ...rest
+  },
+  ref,
+): React.JSX.Element {
   const {
     motionRef,
     paused: contextPaused,
@@ -318,7 +330,11 @@ export function LinearWavyProgressIndicator({
 
   return (
     <Progress.Root
-      ref={containerRef}
+      {...rest}
+      ref={(node) => {
+        containerRef.current = node;
+        assignRef(ref, node);
+      }}
       value={isIndeterminate ? null : Math.round(targetProgress * 100)}
       locale={locale}
       aria-label={resolvedAriaLabel}
@@ -380,10 +396,13 @@ export function LinearWavyProgressIndicator({
       </svg>
     </Progress.Root>
   );
-}
+});
 
-
-export interface CircularWavyProgressIndicatorProps {
+export interface CircularWavyProgressIndicatorProps
+  extends Omit<
+    React.HTMLAttributes<HTMLDivElement>,
+    "children" | "className" | "style" | "defaultValue"
+  > {
   readonly value?: number | null;
   readonly size?: number;
   readonly strokeWidth?: number;
@@ -397,19 +416,26 @@ export interface CircularWavyProgressIndicatorProps {
   readonly style?: React.CSSProperties;
 }
 
-export function CircularWavyProgressIndicator({
-  value = null,
-  size = CIRCULAR_WAVY_TOKENS.size,
-  strokeWidth = CIRCULAR_WAVY_TOKENS.strokeWidth,
-  maxAmplitudePx = CIRCULAR_WAVY_TOKENS.maxAmplitudePx,
-  targetWavelength = CIRCULAR_WAVY_TOKENS.targetWavelength,
-  trackGap = CIRCULAR_WAVY_TOKENS.trackActiveGap,
-  amplitude: amplitudeOverride,
-  paused: pausedProp,
-  "aria-label": ariaLabel,
-  className,
-  style,
-}: CircularWavyProgressIndicatorProps): React.JSX.Element {
+export const CircularWavyProgressIndicator = React.forwardRef<
+  HTMLDivElement,
+  CircularWavyProgressIndicatorProps
+>(function CircularWavyProgressIndicator(
+  {
+    value = null,
+    size = CIRCULAR_WAVY_TOKENS.size,
+    strokeWidth = CIRCULAR_WAVY_TOKENS.strokeWidth,
+    maxAmplitudePx = CIRCULAR_WAVY_TOKENS.maxAmplitudePx,
+    targetWavelength = CIRCULAR_WAVY_TOKENS.targetWavelength,
+    trackGap = CIRCULAR_WAVY_TOKENS.trackActiveGap,
+    amplitude: amplitudeOverride,
+    paused: pausedProp,
+    "aria-label": ariaLabel,
+    className,
+    style,
+    ...rest
+  },
+  ref,
+): React.JSX.Element {
   const {
     motionRef,
     paused: contextPaused,
@@ -650,7 +676,11 @@ export function CircularWavyProgressIndicator({
 
   return (
     <Progress.Root
-      ref={rootRef}
+      {...rest}
+      ref={(node) => {
+        rootRef.current = node;
+        assignRef(ref, node);
+      }}
       value={isIndeterminate ? null : Math.round(targetProgress * 100)}
       locale={locale}
       aria-label={resolvedAriaLabel}
@@ -687,4 +717,4 @@ export function CircularWavyProgressIndicator({
       </svg>
     </Progress.Root>
   );
-}
+});

@@ -17,7 +17,8 @@ export interface M3EBreadcrumbItem {
   readonly onClick?: React.MouseEventHandler<HTMLElement>;
 }
 
-export interface M3EBreadcrumbProps {
+export interface M3EBreadcrumbProps
+  extends Omit<React.HTMLAttributes<HTMLElement>, "children"> {
   readonly items: readonly M3EBreadcrumbItem[];
   readonly separator?: BreadcrumbSeparator;
   readonly maxItems?: number;
@@ -139,6 +140,7 @@ export const Breadcrumb = React.forwardRef<HTMLElement, M3EBreadcrumbProps>(
       "aria-label": ariaLabel,
       className,
       style,
+      ...rest
     },
     ref,
   ): React.JSX.Element | null {
@@ -163,6 +165,7 @@ export const Breadcrumb = React.forwardRef<HTMLElement, M3EBreadcrumbProps>(
 
     return (
       <nav
+        {...rest}
         ref={ref}
         aria-label={ariaLabel ?? t("breadcrumb.ariaLabel")}
       className={className ? `m3e-breadcrumb ${className}` : "m3e-breadcrumb"}
