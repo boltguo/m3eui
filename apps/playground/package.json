@@ -12,7 +12,6 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@base-ui/react": "^1.0.0",
     "m3eui": "workspace:*",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
