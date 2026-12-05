@@ -129,24 +129,58 @@ const sharedCssPartials = [
 }));
 
 const componentsSrcDir = join(pkgRoot, "src", "components");
-for (const dirName of readdirSync(componentsSrcDir)) {
-  const compSrcDir = join(componentsSrcDir, dirName);
-  const compDistDir = join(distDir, "components", dirName);
-  const cssPath = join(compSrcDir, `${dirName}.css`);
-  if (!existsSync(cssPath) || !existsSync(compDistDir)) continue;
-
-  const compText = readdirSync(compSrcDir)
-    .filter((f) => !f.includes(".test.") && (f.endsWith(".css") || f.endsWith(".ts") || f.endsWith(".tsx")))
-    .map((f) => readFileSync(join(compSrcDir, f), "utf8"))
+const internalSrcDir = join(pkgRoot, "src", "internal");
+const componentDirs = readdirSync(componentsSrcDir).filter((d) =>
+  existsSync(join(componentsSrcDir, d, `${d}.css`)),
+);
+const kebab = (name) => name.replace(/[a-z0-9][A-Z]/g, (m) => `${m[0]}-${m[1]}`).toLowerCase();
+const readSources = (dir) =>
+  readdirSync(dir)
+    .filter((f) => !f.includes(".test.") && /\.(css|tsx?)$/.test(f))
+    .map((f) => readFileSync(join(dir, f), "utf8"))
     .join("\n");
 
-  const chunks = [];
-  for (const partial of sharedCssPartials) {
-    if (partial.pattern.test(compText)) {
-      chunks.push(partial.css);
+const componentInfo = new Map();
+for (const dirName of componentDirs) {
+  const ownText = readSources(join(componentsSrcDir, dirName));
+  const internalText = [...ownText.matchAll(/from "\.\.\/\.\.\/internal\/(\w+)\.js"/g)]
+    .map(([, file]) => [`${file}.tsx`, `${file}.ts`].map((f) => join(internalSrcDir, f)).find(existsSync))
+    .filter(Boolean)
+    .map((p) => readFileSync(p, "utf8"))
+    .join("\n");
+  const deps = new Set(
+    [...ownText.matchAll(/from "\.\.\/(\w+)\/\w+\.js"/g)].map(([, d]) => d),
+  );
+  for (const other of componentDirs) {
+    if (other !== dirName && new RegExp(`m3e-${kebab(other)}\\b(?!-)`).test(internalText)) {
+      deps.add(other);
     }
   }
-  chunks.push(readFileSync(cssPath, "utf8").trim());
+  componentInfo.set(dirName, {
+    text: `${ownText}\n${internalText}`,
+    deps: [...deps].filter((d) => d !== dirName && componentDirs.includes(d)),
+  });
+}
+
+function collectComponents(dirName, out = []) {
+  if (out.includes(dirName)) return out;
+  out.push(dirName);
+  for (const dep of componentInfo.get(dirName).deps) collectComponents(dep, out);
+  return out;
+}
+
+for (const dirName of componentDirs) {
+  const compDistDir = join(distDir, "components", dirName);
+  if (!existsSync(compDistDir)) continue;
+
+  const included = collectComponents(dirName).reverse();
+  const allText = included.map((d) => componentInfo.get(d).text).join("\n");
+  const chunks = sharedCssPartials
+    .filter((partial) => partial.pattern.test(allText))
+    .map((partial) => partial.css);
+  for (const d of included) {
+    chunks.push(readFileSync(join(componentsSrcDir, d, `${d}.css`), "utf8").trim());
+  }
 
   writeFileSync(
     join(compDistDir, "styles.css"),
@@ -205,7 +239,7 @@ for (const name of tokens.M3E_ALL_SHAPE_NAMES) {
 const payload = {
   meta: {
     package: pkgJson.name ?? "m3eui",
-    version: pkgJson.version ?? "0.1.0",
+    version: pkgJson.version,
     specification: "Material 3 Expressive",
   },
   themes: {
