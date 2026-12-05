@@ -16,18 +16,6 @@
     <meta property="og:type" content="website" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="alternate" type="text/plain" href="/llms.txt" title="LLMs.txt" />
-    <script>
-      try {
-        var s = localStorage.getItem("m3e-color-scheme"),
-          m = s === "light" || s === "dark" || s === "system" ? s : "system",
-          c = m === "system" ? "light dark" : m,
-          d = document.documentElement;
-        d.dataset.colorMode = m;
-        d.style.colorScheme = c;
-        var el = document.querySelector('meta[name="color-scheme"]');
-        if (el) el.content = c;
-      } catch {}
-    </script>
     <title>m3eui — Material 3 Expressive React UI</title>
   </head>
   <body>

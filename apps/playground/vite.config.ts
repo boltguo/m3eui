@@ -1,10 +1,19 @@
 import { resolve } from "node:path";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import { getM3EInitScript } from "../../packages/m3eui/src/config";
 
 export default defineConfig({
   base: "/",
-  plugins: [react()],
+  plugins: [
+    react(),
+    {
+      name: "m3e-init-script",
+      transformIndexHtml: () => [
+        { tag: "script", children: getM3EInitScript(), injectTo: "head" },
+      ],
+    },
+  ],
   resolve: {
     alias: [
       {

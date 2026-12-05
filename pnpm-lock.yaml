@@ -47,9 +47,6 @@ importers:
 
   apps/playground:
     dependencies:
-      '@base-ui/react':
-        specifier: ^1.0.0
-        version: 1.9.0(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       m3eui:
         specifier: workspace:*
         version: link:../../packages/m3eui
