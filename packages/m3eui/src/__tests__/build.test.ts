@@ -3,12 +3,11 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { describe, expect, it } from "vitest";
 
-describe("m3eui dist build invariants", () => {
-  it("preserves RSC-safe server entrypoints, client directives, and subpath outputs without leaking tests", () => {
-    const pkgRoot = resolve(process.cwd(), "packages/m3eui");
-    const distRoot = resolve(pkgRoot, "dist");
-    if (!existsSync(distRoot)) return;
+const pkgRoot = resolve(process.cwd(), "packages/m3eui");
+const distRoot = resolve(pkgRoot, "dist");
 
+describe.skipIf(!existsSync(distRoot))("m3eui dist build invariants", () => {
+  it("preserves RSC-safe server entrypoints, client directives, and subpath outputs without leaking tests", () => {
     for (const rel of [
       "index.js",
       "config.js",
@@ -76,6 +75,9 @@ describe("m3eui dist build invariants", () => {
     expect(
       readFileSync(resolve(distRoot, "components/TextField/styles.css"), "utf8"),
     ).toContain(".m3e-field");
+    const datePickerCss = readFileSync(resolve(distRoot, "components/DatePicker/styles.css"), "utf8");
+    expect(datePickerCss).toContain(".m3e-button");
+    expect(datePickerCss).toContain(".m3e-text-field");
 
     const tailwindCss = readFileSync(resolve(distRoot, "tailwind.css"), "utf8");
     expect(tailwindCss).toContain("@theme inline");
@@ -91,9 +93,7 @@ describe("m3eui dist build invariants", () => {
   });
 
   it("has zero duplicate runtime star-export symbols across dist/index.js", async () => {
-    const distRoot = resolve(process.cwd(), "packages/m3eui/dist");
     const indexPath = resolve(distRoot, "index.js");
-    if (!existsSync(indexPath)) return;
 
     const indexCode = readFileSync(indexPath, "utf8");
     const barrelSources = [...indexCode.matchAll(/export \* from "([^"]+)";/g)].map(
