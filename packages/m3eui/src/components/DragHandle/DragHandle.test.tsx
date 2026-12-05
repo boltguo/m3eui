@@ -71,4 +71,17 @@ describe("DragHandle", () => {
     expect(vHandle.hasAttribute("data-active")).toBe(false);
     expect(vHandle.hasAttribute("data-dragging")).toBe(false);
   });
+
+  it("forwards ref and DOM props to the separator", () => {
+    const ref = { current: null as HTMLDivElement | null };
+    act(() => {
+      dom.root.render(
+        <M3EProvider syncDocumentRoot={false}>
+          <DragHandle ref={ref} data-testid="handle" />
+        </M3EProvider>,
+      );
+    });
+    expect(ref.current?.getAttribute("role")).toBe("separator");
+    expect(ref.current?.dataset.testid).toBe("handle");
+  });
 });

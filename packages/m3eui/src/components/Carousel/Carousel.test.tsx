@@ -189,4 +189,17 @@ describe("Carousel", () => {
       dom.container.querySelector('.m3e-carousel[data-variant="uncontained"]'),
     ).not.toBeNull();
   });
+
+  it("forwards ref and DOM props to the section root", () => {
+    const ref = { current: null as HTMLElement | null };
+    act(() => {
+      dom.root.render(
+        <PausedWrapper locale="en-US">
+          <Carousel ref={ref} data-testid="car" items={[{ id: "1", title: "One" }]} />
+        </PausedWrapper>,
+      );
+    });
+    expect(ref.current?.tagName).toBe("SECTION");
+    expect(ref.current?.dataset.testid).toBe("car");
+  });
 });

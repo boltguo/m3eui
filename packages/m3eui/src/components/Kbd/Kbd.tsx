@@ -46,7 +46,8 @@ const KEY_GLYPH_MAP: Record<string, string> = {
 
 const APPLE_PLATFORM_RE = /Mac|iPhone|iPad|iPod|Darwin/i;
 
-export interface M3EKbdProps {
+export interface M3EKbdProps
+  extends Omit<React.HTMLAttributes<HTMLElement>, "children" | "className" | "style"> {
   readonly keys?: readonly KbdKeyAlias[];
   readonly children?: React.ReactNode;
   readonly size?: "sm" | "md";
@@ -55,7 +56,7 @@ export interface M3EKbdProps {
 }
 
 export const Kbd = React.forwardRef<HTMLElement, M3EKbdProps>(function Kbd(
-  { keys, children, size = "md", className, style },
+  { keys, children, size = "md", className, style, ...rest },
   ref,
 ): React.JSX.Element {
   const [isApplePlatform, setIsApplePlatform] = React.useState(false);
@@ -68,6 +69,7 @@ export const Kbd = React.forwardRef<HTMLElement, M3EKbdProps>(function Kbd(
 
   return (
     <kbd
+      {...rest}
       ref={ref}
       className={className ? `m3e-kbd ${className}` : "m3e-kbd"}
       data-size={size}

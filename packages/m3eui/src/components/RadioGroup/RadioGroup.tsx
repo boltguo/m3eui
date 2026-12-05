@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { mergeProps } from "@base-ui/react/merge-props";
 import { Radio as BaseRadio } from "@base-ui/react/radio";
 import { RadioGroup as BaseRadioGroup } from "@base-ui/react/radio-group";
 import {
@@ -8,10 +9,11 @@ import {
 } from "../../tokens/topology.js";
 import { usePressHoldState } from "../../hooks/useM3ESpring.js";
 import { FieldsetDisabledContext, useFieldsetDisabled } from "../../internal/fieldOutline.js";
-import { FormFieldScope } from "../../internal/formField.js";
+import { FormFieldScope, joinIds } from "../../internal/formField.js";
 import { mergeInteractionHandlers, useM3ERipple } from "../../internal/ripple.js";
 
-export interface M3ERadioGroupProps<Value extends string = string> {
+export interface M3ERadioGroupProps<Value extends string = string>
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "children" | "defaultValue" | "onChange"> {
   readonly children: React.ReactNode;
   readonly value?: Value;
   readonly defaultValue?: Value;
@@ -26,7 +28,8 @@ export interface M3ERadioGroupProps<Value extends string = string> {
   readonly style?: React.CSSProperties;
 }
 
-export interface M3ERadioProps<Value extends string = string> {
+export interface M3ERadioProps<Value extends string = string>
+  extends Omit<React.HTMLAttributes<HTMLElement>, "children" | "defaultValue" | "defaultChecked" | "onChange"> {
   readonly value: Value;
   readonly label?: React.ReactNode;
   readonly description?: React.ReactNode;
@@ -53,6 +56,7 @@ function RadioGroupInner<Value extends string = string>(
     "aria-label": ariaLabel,
     className,
     style,
+    ...rest
   }: M3ERadioGroupProps<Value>,
   ref: React.ForwardedRef<HTMLDivElement>,
 ): React.JSX.Element {
@@ -61,6 +65,7 @@ function RadioGroupInner<Value extends string = string>(
     <FieldsetDisabledContext.Provider value={isDisabled}>
       <FormFieldScope name={name} disabled={isDisabled}>
       <BaseRadioGroup
+        {...rest}
         ref={ref}
         value={value}
         defaultValue={defaultValue}
@@ -99,12 +104,15 @@ function RadioInner<Value extends string = string>(
     required = false,
     id,
     "aria-label": ariaLabel,
+    "aria-describedby": ariaDescribedBy,
     className,
     style,
+    ...rest
   }: M3ERadioProps<Value>,
   ref: React.ForwardedRef<HTMLElement>,
 ): React.JSX.Element {
   const isDisabled = useFieldsetDisabled(disabled);
+  const descriptionId = React.useId();
   const { isPressed, pressHandlers } = usePressHoldState(isDisabled || readOnly);
     const { rippleRef, rippleHandlers } = useM3ERipple(isDisabled || readOnly, {
       unbounded: true,
@@ -123,6 +131,7 @@ function RadioInner<Value extends string = string>(
       readOnly={readOnly}
       required={required}
       aria-label={ariaLabel}
+      aria-describedby={joinIds(ariaDescribedBy, label && description ? descriptionId : undefined)}
       className={
         !label && className
           ? `m3e-radio m3e-radio__control ${className}`
@@ -134,7 +143,10 @@ function RadioInner<Value extends string = string>(
         height: `${RADIO_TOKENS.ringSize}px`,
         ...(!label ? style : undefined),
       }}
-      {...(!label ? mergedInteractionHandlers : undefined)}
+      {...mergeProps<"span">(
+        (!label ? mergedInteractionHandlers : undefined) as React.ComponentProps<"span">,
+        rest,
+      )}
     >
       <span ref={rippleRef} className="m3e-radio__halo m3e-ripple" aria-hidden="true" />
       <BaseRadio.Indicator
@@ -171,7 +183,7 @@ function RadioInner<Value extends string = string>(
       <span className="m3e-control-row__text">
         <span className="m3e-control-row__label">{label}</span>
         {description ? (
-          <span className="m3e-control-row__description">{description}</span>
+          <span id={descriptionId} className="m3e-control-row__description">{description}</span>
         ) : null}
       </span>
     </label>

@@ -104,4 +104,16 @@ describe("Slider", () => {
       centeredSlider.querySelectorAll(".m3e-slider__stop-dot").length,
     ).toBe(2);
   });
+
+  it("forwards ref and passes DOM props to the root", () => {
+    const ref = { current: null as HTMLDivElement | null };
+    act(() => {
+      dom.root.render(
+        <PausedWrapper locale="en-US">
+          <Slider ref={ref} data-testid="volume" />
+        </PausedWrapper>,
+      );
+    });
+    expect(ref.current?.dataset.testid).toBe("volume");
+  });
 });

@@ -7,7 +7,8 @@ export type SkeletonBaseVariant =
   | "rectangular"
   | "rounded";
 
-export interface SkeletonBaseProps {
+export interface SkeletonBaseProps
+  extends Omit<React.HTMLAttributes<HTMLSpanElement>, "className" | "style"> {
   readonly variant?: SkeletonBaseVariant;
   readonly width?: number | string;
   readonly height?: number | string;
@@ -16,14 +17,11 @@ export interface SkeletonBaseProps {
   readonly style?: React.CSSProperties;
 }
 
-export function SkeletonBase({
-  variant = "rounded",
-  width,
-  height,
-  animated = true,
-  className,
-  style,
-}: SkeletonBaseProps): React.JSX.Element {
+export const SkeletonBase = React.forwardRef<HTMLSpanElement, SkeletonBaseProps>(
+  function SkeletonBase(
+    { variant = "rounded", width, height, animated = true, className, style, ...rest },
+    ref,
+  ): React.JSX.Element {
   const resolvedRadius =
     variant === "circular"
       ? 9999
@@ -39,6 +37,8 @@ export function SkeletonBase({
 
   return (
     <span
+      {...rest}
+      ref={ref}
       aria-hidden="true"
       className={className ? `m3e-skeleton ${className}` : "m3e-skeleton"}
       data-variant={variant}
@@ -52,3 +52,4 @@ export function SkeletonBase({
     />
   );
 }
+);

@@ -20,7 +20,11 @@ import {
 import { assignRef } from "../../internal/assignRef.js";
 import { mergeInteractionHandlers, useM3ERipple } from "../../internal/ripple.js";
 
-export interface M3ENumberFieldProps {
+export interface M3ENumberFieldProps
+  extends Omit<
+    React.InputHTMLAttributes<HTMLInputElement>,
+    "value" | "defaultValue" | "min" | "max" | "step" | "type" | "children" | "onChange"
+  > {
   readonly label?: React.ReactNode;
   readonly value?: number | null;
   readonly defaultValue?: number;
@@ -101,6 +105,7 @@ export const NumberField = React.forwardRef<
     "aria-label": ariaLabel,
     className,
     style,
+    ...rest
   },
   forwardedRef,
 ): React.JSX.Element {
@@ -233,6 +238,7 @@ export const NumberField = React.forwardRef<
         </BaseNumberField.Decrement>
 
         <BaseNumberField.Input
+          {...rest}
           ref={(node) => {
             const inputNode =
               node instanceof HTMLInputElement ? node : null;

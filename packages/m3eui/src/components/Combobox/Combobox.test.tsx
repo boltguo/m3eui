@@ -86,4 +86,17 @@ describe("Combobox", () => {
     expect(comboInput.value).toBe("");
     expect(dom.container.querySelectorAll(".m3e-combobox__clear").length).toBe(1);
   });
+
+  it("forwards ref and passes DOM props to the input", () => {
+    const ref = React.createRef<HTMLInputElement>();
+    act(() => {
+      dom.root.render(
+        <PausedWrapper locale="en-US">
+          <Combobox ref={ref} label="City" options={[{ value: "a", label: "Paris" }]} data-testid="city" />
+        </PausedWrapper>,
+      );
+    });
+    expect(ref.current?.tagName).toBe("INPUT");
+    expect(ref.current?.dataset.testid).toBe("city");
+  });
 });

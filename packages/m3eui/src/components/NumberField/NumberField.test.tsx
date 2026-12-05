@@ -96,4 +96,17 @@ describe("NumberField", () => {
       "Server limit exceeded",
     );
   });
+
+  it("forwards ref and passes DOM props to the input", () => {
+    const ref = { current: null as HTMLInputElement | null };
+    act(() => {
+      dom.root.render(
+        <PausedWrapper locale="en-US">
+          <NumberField ref={ref} label="Qty" data-testid="qty" autoComplete="off" />
+        </PausedWrapper>,
+      );
+    });
+    expect(ref.current?.dataset.testid).toBe("qty");
+    expect(ref.current?.getAttribute("autocomplete")).toBe("off");
+  });
 });

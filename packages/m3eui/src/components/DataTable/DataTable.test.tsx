@@ -191,6 +191,7 @@ describe("DataTable", () => {
             ref={(el) => {
               shellEl = el;
             }}
+            data-testid="tbl"
             caption="Items"
             columns={[{ id: "name", header: "Name", cell: (r: { id: string; name: string }) => r.name }]}
             rows={[{ id: "1", name: "Alpha" }]}
@@ -202,6 +203,7 @@ describe("DataTable", () => {
 
     expect(shellEl).toBeInstanceOf(HTMLDivElement);
     expect(shellEl!.classList.contains("m3e-data-table-shell")).toBe(true);
+    expect(shellEl!.dataset.testid).toBe("tbl");
   });
 
   it("supports clearableSort 3-state cycling, manualSort, and onRowClick ignoring interactive controls", () => {
@@ -278,5 +280,39 @@ describe("DataTable", () => {
       rowCell.click();
     });
     expect(clickedIds).toEqual(["r1"]);
+  });
+
+  it("activates onRowClick rows with Enter/Space and ignores keys from nested controls", () => {
+    const activated: string[] = [];
+    act(() => {
+      dom.root.render(
+        <PausedWrapper locale="en-US">
+          <DataTable
+            caption="Items"
+            selectable
+            columns={[{ id: "name", header: "Name", cell: (r: { id: string; name: string }) => r.name }]}
+            rows={[
+              { id: "r1", name: "Alpha" },
+              { id: "r2", name: "Beta" },
+            ]}
+            getRowKey={(r) => r.id}
+            onRowClick={(r) => activated.push(r.id)}
+          />
+        </PausedWrapper>,
+      );
+    });
+
+    const rows = dom.container.querySelectorAll<HTMLTableRowElement>("tbody tr");
+    expect(rows[0]?.tabIndex).toBe(0);
+    const press = (el: Element, key: string) => {
+      act(() => {
+        el.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+      });
+    };
+    press(rows[0]!, "Enter");
+    press(rows[1]!, " ");
+    press(rows[1]!, "a");
+    press(rows[0]!.querySelector('[aria-label="Select row 1"]')!, "Enter");
+    expect(activated).toEqual(["r1", "r2"]);
   });
 });

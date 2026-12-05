@@ -26,7 +26,8 @@ export interface AccordionItemSpec {
 
 export type AccordionVariant = "tonal" | "outlined" | "plain";
 
-export interface M3EAccordionProps {
+export interface M3EAccordionProps
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "children" | "defaultValue"> {
   readonly items: readonly AccordionItemSpec[];
   readonly value?: string[];
   readonly defaultValue?: string[];
@@ -159,11 +160,13 @@ function SegmentedAccordionCard({
 function AccordionExpandAllButton({
   disabled,
   allOpen,
+  controls,
   label,
   onClick,
 }: {
   readonly disabled: boolean;
   readonly allOpen: boolean;
+  readonly controls: string;
   readonly label: string;
   readonly onClick: () => void;
 }): React.JSX.Element {
@@ -174,6 +177,7 @@ function AccordionExpandAllButton({
       className="m3e-accordion__expand-all"
       disabled={disabled}
       aria-expanded={allOpen}
+      aria-controls={controls}
       onClick={onClick}
       {...rippleHandlers}
     >
@@ -183,7 +187,7 @@ function AccordionExpandAllButton({
   );
 }
 
-export function Accordion({
+export const Accordion = React.forwardRef<HTMLDivElement, M3EAccordionProps>(function Accordion({
   items,
   value: controlledValue,
   defaultValue = [],
@@ -196,8 +200,10 @@ export function Accordion({
   "aria-label": ariaLabel,
   className,
   style,
-}: M3EAccordionProps): React.JSX.Element {
+  ...rest
+}, ref): React.JSX.Element {
   const { t } = useM3EI18n();
+  const accordionId = React.useId();
   const [uncontrolledValue, setUncontrolledValue] =
     React.useState<string[]>(defaultValue);
   const openValues = controlledValue ?? uncontrolledValue;
@@ -233,6 +239,8 @@ export function Accordion({
 
   const accordionNode = (
     <BaseAccordion.Root
+      {...(hasToolbar ? { id: accordionId } : rest)}
+      ref={hasToolbar ? undefined : ref}
       value={openValues}
       multiple={multiple}
       hiddenUntilFound={hiddenUntilFound}
@@ -271,6 +279,8 @@ export function Accordion({
 
   return (
     <div
+      {...rest}
+      ref={ref}
       className={
         className ? `m3e-accordion-group ${className}` : "m3e-accordion-group"
       }
@@ -280,6 +290,7 @@ export function Accordion({
         <AccordionExpandAllButton
           disabled={disabled || enabledValues.length === 0}
           allOpen={allOpen}
+          controls={accordionId}
           label={allOpen ? t("accordion.collapseAll") : t("accordion.expandAll")}
           onClick={handleToggleAll}
         />
@@ -287,4 +298,4 @@ export function Accordion({
       {accordionNode}
     </div>
   );
-}
+});

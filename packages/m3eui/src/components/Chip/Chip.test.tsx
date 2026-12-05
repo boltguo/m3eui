@@ -50,7 +50,8 @@ describe("Chip", () => {
       );
     });
 
-    expect(dom.container.querySelector('button[aria-label="Remove chip"]')).not.toBeNull();
+    expect(dom.container.querySelector('button[aria-label="Remove m3eui"]')).not.toBeNull();
+    expect(dom.container.querySelector('button[aria-label="Remove v0.1.0"]')).not.toBeNull();
     const staticStatusChip = dom.container.querySelector(
       'span.m3e-chip-status[data-tone="success"]',
     );
@@ -127,5 +128,20 @@ describe("Chip", () => {
     expect(tooltipChipEl).toBeInstanceOf(HTMLElement);
     expect(staticLabelEl).toBeInstanceOf(HTMLSpanElement);
     expect(filterEl).toBeInstanceOf(HTMLButtonElement);
+  });
+
+  it("falls back to the generic remove label for non-string children and passes DOM props", () => {
+    const ref = { current: null as HTMLElement | null };
+    act(() => {
+      dom.root.render(
+        <PausedWrapper locale="en-US">
+          <Chip ref={ref} data-testid="chip" onRemove={() => {}}>
+            <b>Rich</b>
+          </Chip>
+        </PausedWrapper>,
+      );
+    });
+    expect(ref.current?.dataset.testid).toBe("chip");
+    expect(dom.container.querySelector('button[aria-label="Remove chip"]')).not.toBeNull();
   });
 });

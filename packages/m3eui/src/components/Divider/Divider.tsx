@@ -3,7 +3,11 @@
 import * as React from "react";
 import { Separator as BaseSeparator } from "@base-ui/react/separator";
 
-export interface M3EDividerProps {
+export interface M3EDividerProps
+  extends Omit<
+    React.HTMLAttributes<HTMLDivElement>,
+    "children" | "className" | "style"
+  > {
   readonly orientation?: "horizontal" | "vertical";
   readonly inset?: boolean;
   readonly label?: React.ReactNode;
@@ -21,6 +25,7 @@ export const Divider = React.forwardRef<HTMLDivElement, M3EDividerProps>(
       children,
       className,
       style,
+      ...rest
     },
     ref,
   ): React.JSX.Element {
@@ -28,6 +33,7 @@ export const Divider = React.forwardRef<HTMLDivElement, M3EDividerProps>(
     if (content && orientation === "horizontal") {
       return (
         <div
+          {...rest}
           ref={ref}
           role="separator"
           aria-orientation="horizontal"
@@ -49,6 +55,7 @@ export const Divider = React.forwardRef<HTMLDivElement, M3EDividerProps>(
 
     return (
       <BaseSeparator
+        {...rest}
         ref={ref}
         orientation={orientation}
         className={className ? `m3e-divider ${className}` : "m3e-divider"}

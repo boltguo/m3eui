@@ -9,6 +9,7 @@ import {
 } from "../../tokens/topology.js";
 import { useM3ERuntime } from "../../context/M3EContext.js";
 import { useM3EScalarSpringEffect } from "../../hooks/useM3ESpring.js";
+import { assignRef } from "../../internal/assignRef.js";
 import { INERT_TRUE } from "../../internal/inert.js";
 import { FAB, type M3EFABProps } from "../FAB/FAB.js";
 import { useIsoLayoutEffect } from "../../internal/useIsoLayoutEffect.js";
@@ -33,7 +34,8 @@ export interface FloatingToolbarFabSpec {
   readonly onClick?: React.MouseEventHandler<HTMLElement>;
 }
 
-export interface M3EFloatingToolbarProps {
+export interface M3EFloatingToolbarProps
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {
   readonly items: readonly FloatingToolbarItemSpec[];
   readonly "aria-label"?: string;
   readonly orientation?: "horizontal" | "vertical";
@@ -91,7 +93,7 @@ function FloatingToolbarActionButton({
   );
 }
 
-export function FloatingToolbar({
+export const FloatingToolbar = React.forwardRef<HTMLDivElement, M3EFloatingToolbarProps>(function FloatingToolbar({
   items,
   "aria-label": ariaLabel,
   orientation = "horizontal",
@@ -108,7 +110,8 @@ export function FloatingToolbar({
   companionFab,
   className,
   style,
-}: M3EFloatingToolbarProps): React.JSX.Element {
+  ...rest
+}, ref): React.JSX.Element {
   const { t } = useM3ERuntime();
   const resolvedAriaLabel = ariaLabel ?? t("floatingToolbar.ariaLabel");
   const isVertical = orientation === "vertical";
@@ -176,20 +179,15 @@ export function FloatingToolbar({
       if (next) {
         evacuateFocusFromToolbar();
       }
+      if (next === collapsed) return;
       if (controlledIsCollapsed === undefined) {
-        setUncontrolledCollapsed((prev) => {
-          if (prev !== next) {
-            onCollapsedChange?.(next);
-            onExpandedChange?.(!next);
-          }
-          return next;
-        });
-      } else if (next !== controlledIsCollapsed) {
-        onCollapsedChange?.(next);
-        onExpandedChange?.(!next);
+        setUncontrolledCollapsed(next);
       }
+      onCollapsedChange?.(next);
+      onExpandedChange?.(!next);
     },
     [
+      collapsed,
       controlledIsCollapsed,
       evacuateFocusFromToolbar,
       onCollapsedChange,
@@ -342,7 +340,11 @@ export function FloatingToolbar({
 
   return (
     <div
-      ref={layoutRef}
+      {...rest}
+      ref={(node) => {
+        layoutRef.current = node;
+        assignRef(ref, node);
+      }}
       className={
         className
           ? `m3e-floating-toolbar-layout ${className}`
@@ -413,4 +415,4 @@ export function FloatingToolbar({
       ) : null}
     </div>
   );
-}
+});

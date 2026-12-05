@@ -21,7 +21,9 @@ import {
   useM3EScalarSpringEffect,
   usePressHoldState,
 } from "../../hooks/useM3ESpring.js";
+import { assignRef } from "../../internal/assignRef.js";
 import { ButtonGroupItemContext } from "../../internal/buttonGroupContext.js";
+import { useFieldsetDisabled } from "../../internal/fieldOutline.js";
 import { Button, type ButtonVariant } from "../Button/Button.js";
 import { useDropdownItemState } from "../../internal/dropdownItem.js";
 import { CheckIcon } from "../../internal/icons.js";
@@ -41,7 +43,8 @@ export interface ButtonGroupOption {
   readonly disabled?: boolean;
 }
 
-export interface M3EButtonGroupProps {
+export interface M3EButtonGroupProps
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "children" | "defaultValue"> {
   readonly items: readonly ButtonGroupOption[];
   readonly variant?: "standard" | "connected";
   readonly selectionMode?: "none" | "single" | "multiple";
@@ -241,6 +244,7 @@ function OverflowMenuTrigger({
   selectedValues,
   onSelectOverflow,
   label,
+  disabled,
 }: {
   readonly overflowItems: readonly ButtonGroupOption[];
   readonly size: ButtonSize;
@@ -250,14 +254,15 @@ function OverflowMenuTrigger({
   readonly selectedValues: readonly string[];
   readonly onSelectOverflow: (value: string) => void;
   readonly label: string;
+  readonly disabled: boolean;
 }) {
   const portalContainer = useM3EPortalContainer();
   const [open, setOpen] = React.useState(false);
   const btnRef = React.useRef<HTMLButtonElement | null>(null);
   const positionMethod = useAdaptivePositionMethod(btnRef, open);
   const spec = BUTTON_SIZE_SPECS[size];
-  const { isPressed, pressHandlers } = usePressHoldState(false);
-  const { rippleRef, rippleHandlers } = useM3ERipple(false);
+  const { isPressed, pressHandlers } = usePressHoldState(disabled);
+  const { rippleRef, rippleHandlers } = useM3ERipple(disabled);
   const triggerHandlers = mergeInteractionHandlers(pressHandlers, rippleHandlers);
   const hasSelectedOverflow = overflowItems.some((i) =>
     selectedValues.includes(i.value),
@@ -288,6 +293,7 @@ function OverflowMenuTrigger({
       <Menu.Trigger
         ref={ref}
         aria-label={label}
+        disabled={disabled}
         className="m3e-button m3e-button-group__item m3e-button-group__overflow-trigger"
         data-variant={buttonVariant}
         data-size={size}
@@ -343,7 +349,7 @@ function OverflowMenuTrigger({
   );
 }
 
-export function ButtonGroup({
+export const ButtonGroup = React.forwardRef<HTMLDivElement, M3EButtonGroupProps>(function ButtonGroup({
   items,
   variant = "connected",
   selectionMode = variant === "connected" ? "single" : "none",
@@ -360,8 +366,10 @@ export function ButtonGroup({
   autoOverflow = false,
   "aria-label": ariaLabel,
   className,
-}: M3EButtonGroupProps): React.JSX.Element {
+  ...rest
+}, ref): React.JSX.Element {
   const { debugGeometry, direction, t } = useM3ERuntime();
+  const disabled = useFieldsetDisabled();
   const [uncontrolledValue, setUncontrolledValue] =
     React.useState<readonly string[]>(defaultValue);
   const selectedValues = controlledValue ?? uncontrolledValue;
@@ -765,12 +773,18 @@ export function ButtonGroup({
       selectedValues={selectedValues}
       onSelectOverflow={handleOverflowSelect}
       label={t("buttonGroup.moreActions")}
+      disabled={disabled}
     />
   ) : null;
 
   const rootClassName = className
     ? `m3e-button-group ${className}`
     : "m3e-button-group";
+
+  const setRootRef = (node: HTMLDivElement | null) => {
+    rootRef.current = node;
+    assignRef(ref, node);
+  };
 
   const measureGhostNode = autoOverflow ? (
     <div
@@ -822,8 +836,10 @@ export function ButtonGroup({
   if (selectionMode === "none") {
     return (
       <Toolbar.Root
-        ref={rootRef as React.RefObject<HTMLDivElement>}
+        {...rest}
+        ref={setRootRef}
         aria-label={ariaLabel}
+        disabled={disabled || undefined}
         className={rootClassName}
         data-group-variant={variant}
       >
@@ -837,8 +853,10 @@ export function ButtonGroup({
 
   return (
     <ToggleGroup
-      ref={rootRef as React.RefObject<HTMLDivElement>}
+      {...rest}
+      ref={setRootRef}
       aria-label={ariaLabel}
+      disabled={disabled || undefined}
       multiple={selectionMode === "multiple"}
       value={selectedValues as string[]}
       onValueChange={(next) => {
@@ -857,4 +875,4 @@ export function ButtonGroup({
       {overflowNode}
     </ToggleGroup>
   );
-}
+});

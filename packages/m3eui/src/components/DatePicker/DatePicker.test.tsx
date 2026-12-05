@@ -373,4 +373,21 @@ describe("DatePicker & DatePickerField", () => {
     const nonModalDialog = document.body.querySelector<HTMLElement>('.m3e-date-picker-field__popup[role="dialog"]');
     expect(nonModalDialog?.getAttribute("aria-label")).toBe("Trip Dates");
   });
+
+  it("forwards refs and passes DOM props for DatePicker and DatePickerField", () => {
+    const pickerRef = { current: null as HTMLDivElement | null };
+    const fieldRef = { current: null as HTMLButtonElement | null };
+    act(() => {
+      dom.root.render(
+        <PausedWrapper locale="en-US">
+          <DatePicker ref={pickerRef} mode="range" data-testid="picker" />
+          <DatePickerField ref={fieldRef} label="Due" data-testid="field" />
+        </PausedWrapper>,
+      );
+    });
+    expect(pickerRef.current?.dataset.testid).toBe("picker");
+    expect(pickerRef.current?.hasAttribute("mode")).toBe(false);
+    expect(fieldRef.current?.tagName).toBe("BUTTON");
+    expect(fieldRef.current?.dataset.testid).toBe("field");
+  });
 });

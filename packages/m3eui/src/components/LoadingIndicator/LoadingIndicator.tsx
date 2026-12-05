@@ -13,10 +13,15 @@ import {
   interpolateMorphCubics,
 } from "../../tokens/shapes.js";
 import { useM3ERuntime } from "../../context/M3EContext.js";
+import { assignRef } from "../../internal/assignRef.js";
 import { useOffscreen } from "../../internal/useOffscreen.js";
 import { subscribeSpringFrame } from "../../hooks/useM3ESpring.js";
 
-export interface LoadingIndicatorProps {
+export interface LoadingIndicatorProps
+  extends Omit<
+    React.HTMLAttributes<HTMLDivElement>,
+    "children" | "className" | "style" | "role"
+  > {
   readonly size?: number;
   readonly progress?: number;
   readonly morphSequence?: readonly MorphPair[];
@@ -27,16 +32,21 @@ export interface LoadingIndicatorProps {
   readonly style?: React.CSSProperties;
 }
 
-export function LoadingIndicator({
-  size = LOADING_INDICATOR_TOKENS.containerSize,
-  progress: determinateProgress,
-  morphSequence,
-  paused: pausedProp,
-  contained = false,
-  "aria-label": ariaLabel,
-  className,
-  style,
-}: LoadingIndicatorProps): React.JSX.Element {
+export const LoadingIndicator = React.forwardRef<HTMLDivElement, LoadingIndicatorProps>(
+  function LoadingIndicator(
+    {
+      size = LOADING_INDICATOR_TOKENS.containerSize,
+      progress: determinateProgress,
+      morphSequence,
+      paused: pausedProp,
+      contained = false,
+      "aria-label": ariaLabel,
+      className,
+      style,
+      ...rest
+    },
+    ref,
+  ): React.JSX.Element {
   const { motionRef, paused: contextPaused, prefersReducedMotion, t } = useM3ERuntime();
   const resolvedAriaLabel = ariaLabel ?? t("loading.label");
   const isDeterminate = typeof determinateProgress === "number";
@@ -150,7 +160,11 @@ export function LoadingIndicator({
 
   return (
     <div
-      ref={rootRef}
+      {...rest}
+      ref={(node) => {
+        rootRef.current = node;
+        assignRef(ref, node);
+      }}
       role="progressbar"
       aria-label={resolvedAriaLabel}
       aria-valuemin={isDeterminate ? 0 : undefined}
@@ -174,4 +188,4 @@ export function LoadingIndicator({
       </svg>
     </div>
   );
-}
+});

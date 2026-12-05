@@ -7,7 +7,11 @@ import type {
 import { useM3EI18n } from "../../context/M3EContext.js";
 import { MaterialShapeView } from "../MaterialShapeView/MaterialShapeView.js";
 
-export interface M3EEmptyProps {
+export interface M3EEmptyProps
+  extends Omit<
+    React.HTMLAttributes<HTMLDivElement>,
+    "title" | "children" | "className" | "style"
+  > {
   readonly title?: React.ReactNode;
   readonly description?: React.ReactNode;
   readonly icon?: React.ReactNode;
@@ -50,6 +54,7 @@ export const Empty = React.forwardRef<HTMLDivElement, M3EEmptyProps>(
       compact = false,
       className,
       style,
+      ...rest
     },
     ref,
   ): React.JSX.Element {
@@ -64,6 +69,7 @@ export const Empty = React.forwardRef<HTMLDivElement, M3EEmptyProps>(
 
     return (
       <div
+        {...rest}
         ref={ref}
         className={className ? `m3e-empty ${className}` : "m3e-empty"}
         data-compact={compact ? "" : undefined}

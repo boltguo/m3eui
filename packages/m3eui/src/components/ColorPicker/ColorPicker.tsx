@@ -22,7 +22,8 @@ import {
   useM3EScalarSpringEffect,
 } from "../../hooks/useM3ESpring.js";
 import { formatLocalizedInteger } from "../../i18n/index.js";
-import { useFormReset } from "../../internal/formField.js";
+import { assignRef } from "../../internal/assignRef.js";
+import { joinIds, useFormReset } from "../../internal/formField.js";
 import { PickerFieldFrame } from "../../internal/pickerField.js";
 import { ChevronDownIcon } from "../../internal/icons.js";
 import { useAdaptivePositionMethod } from "../../internal/positionMethod.js";
@@ -72,7 +73,12 @@ function safeHctFromHex(hex: string): {
   }
 }
 
-export interface M3EColorSwatchProps {
+type ColorRootAttributes = Omit<
+  React.HTMLAttributes<HTMLDivElement>,
+  "children" | "defaultValue" | "onChange"
+>;
+
+export interface M3EColorSwatchProps extends ColorRootAttributes {
   readonly colors?: readonly string[];
   readonly value?: string;
   readonly onValueChange?: (hex: string) => void;
@@ -117,7 +123,7 @@ function SwatchButton({
   );
 }
 
-export function ColorSwatch({
+export const ColorSwatch = React.forwardRef<HTMLDivElement, M3EColorSwatchProps>(function ColorSwatch({
   colors = DEFAULT_SWATCHES,
   value,
   onValueChange,
@@ -125,12 +131,15 @@ export function ColorSwatch({
   "aria-label": ariaLabel,
   className,
   style,
-}: M3EColorSwatchProps): React.JSX.Element {
+  ...rest
+}, ref): React.JSX.Element {
   const { t } = useM3ERuntime();
   const normalizedCurrent = value ? normalizeHex(value, "") : "";
 
   return (
     <BaseRadioGroup
+      {...rest}
+      ref={ref}
       disabled={disabled}
       value={normalizedCurrent}
       onValueChange={(next) => {
@@ -155,9 +164,9 @@ export function ColorSwatch({
       })}
     </BaseRadioGroup>
   );
-}
+});
 
-export interface M3EColorPickerProps {
+export interface M3EColorPickerProps extends ColorRootAttributes {
   readonly value?: string;
   readonly defaultValue?: string;
   readonly onValueChange?: (hex: string) => void;
@@ -170,7 +179,7 @@ export interface M3EColorPickerProps {
   readonly style?: React.CSSProperties;
 }
 
-export function ColorPicker({
+export const ColorPicker = React.forwardRef<HTMLDivElement, M3EColorPickerProps>(function ColorPicker({
   value: controlledHex,
   defaultValue = "#6750A4",
   onValueChange,
@@ -181,7 +190,8 @@ export function ColorPicker({
   "aria-label": ariaLabel,
   className,
   style,
-}: M3EColorPickerProps): React.JSX.Element {
+  ...rest
+}, ref): React.JSX.Element {
   const { locale, direction, t } = useM3ERuntime();
   const isDisabled = useFieldsetDisabled(disabled);
   const hexInputId = React.useId();
@@ -270,6 +280,8 @@ export function ColorPicker({
 
   return (
     <div
+      {...rest}
+      ref={ref}
       role="group"
       aria-label={ariaLabel ?? t("colorPicker.ariaLabel")}
       className={
@@ -446,9 +458,10 @@ export function ColorPicker({
       ) : null}
     </div>
   );
-}
+});
 
-export interface M3EColorPickerFieldProps {
+export interface M3EColorPickerFieldProps
+  extends Omit<React.HTMLAttributes<HTMLButtonElement>, "children" | "defaultValue" | "onChange"> {
   readonly id?: string;
   readonly name?: string;
   readonly label?: React.ReactNode;
@@ -469,7 +482,10 @@ export interface M3EColorPickerFieldProps {
   readonly style?: React.CSSProperties;
 }
 
-export function ColorPickerField({
+export const ColorPickerField = React.forwardRef<
+  HTMLButtonElement,
+  M3EColorPickerFieldProps
+>(function ColorPickerField({
   id,
   name,
   label,
@@ -488,7 +504,9 @@ export function ColorPickerField({
   readOnly = false,
   className,
   style,
-}: M3EColorPickerFieldProps): React.JSX.Element {
+  "aria-describedby": ariaDescribedBy,
+  ...rest
+}, ref): React.JSX.Element {
   const { t, paused, prefersReducedMotion } = useM3ERuntime();
   const portalContainer = useM3EPortalContainer();
   const isDisabled = useFieldsetDisabled(disabled);
@@ -565,8 +583,13 @@ export function ColorPickerField({
       >
         {({ triggerAriaProps }) => (
           <BasePopover.Trigger
-            ref={triggerRef}
+            {...rest}
+            ref={(node: HTMLButtonElement | null) => {
+              triggerRef.current = node;
+              assignRef(ref, node);
+            }}
             {...triggerAriaProps}
+            aria-describedby={joinIds(ariaDescribedBy, triggerAriaProps["aria-describedby"])}
             disabled={isDisabled}
             className="m3e-select__trigger m3e-color-picker-field__trigger"
             data-variant="outlined"
@@ -633,4 +656,4 @@ export function ColorPickerField({
       </BasePopover.Portal>
     </BasePopover.Root>
   );
-}
+});

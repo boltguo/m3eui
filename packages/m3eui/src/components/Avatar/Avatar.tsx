@@ -8,7 +8,8 @@ import { formatLocalizedInteger } from "../../i18n/index.js";
 
 export type AvatarShape = "circle" | "square" | M3EShapeName;
 
-export interface M3EAvatarProps {
+export interface M3EAvatarProps
+  extends Omit<React.HTMLAttributes<HTMLSpanElement>, "className" | "style"> {
   readonly src?: string;
   readonly alt?: string;
   readonly fallback: React.ReactNode;
@@ -30,6 +31,7 @@ export const Avatar = React.forwardRef<HTMLSpanElement, M3EAvatarProps>(
       shape = "circle",
       className,
       style,
+      ...rest
     },
     ref,
   ): React.JSX.Element {
@@ -56,6 +58,7 @@ export const Avatar = React.forwardRef<HTMLSpanElement, M3EAvatarProps>(
 
   return (
     <span
+      {...rest}
       ref={ref}
       className={className ? `m3e-avatar-wrap ${className}` : "m3e-avatar-wrap"}
       data-shape={shape}
@@ -119,7 +122,11 @@ export interface M3EAvatarGroupItem {
   readonly fallback: React.ReactNode;
 }
 
-export interface M3EAvatarGroupProps {
+export interface M3EAvatarGroupProps
+  extends Omit<
+    React.HTMLAttributes<HTMLDivElement>,
+    "children" | "className" | "style"
+  > {
   readonly items?: readonly M3EAvatarGroupItem[];
   readonly children?: React.ReactNode;
   readonly max?: number;
@@ -160,16 +167,21 @@ function AvatarGroupRingSvg({ shape }: { readonly shape: AvatarShape }) {
   );
 }
 
-export function AvatarGroup({
-  items,
-  children,
-  max = 4,
-  size = "md",
-  shape = "circle",
-  spacing,
-  className,
-  style,
-}: M3EAvatarGroupProps): React.JSX.Element {
+export const AvatarGroup = React.forwardRef<HTMLDivElement, M3EAvatarGroupProps>(
+  function AvatarGroup(
+    {
+      items,
+      children,
+      max = 4,
+      size = "md",
+      shape = "circle",
+      spacing,
+      className,
+      style,
+      ...rest
+    },
+    ref,
+  ): React.JSX.Element {
   const { locale, t } = useM3EI18n();
   const px = AVATAR_SIZE_SPECS[size];
   const overlap = spacing ?? -Math.round(px * 0.24);
@@ -224,6 +236,8 @@ export function AvatarGroup({
   return (
     <div
       role="group"
+      {...rest}
+      ref={ref}
       className={
         className ? `m3e-avatar-group ${className}` : "m3e-avatar-group"
       }
@@ -271,4 +285,4 @@ export function AvatarGroup({
       ) : null}
     </div>
   );
-}
+});

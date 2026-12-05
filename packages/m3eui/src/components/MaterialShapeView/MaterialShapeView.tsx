@@ -15,7 +15,11 @@ import {
 import { useM3ERuntime } from "../../context/M3EContext.js";
 import { subscribeSpringFrame } from "../../hooks/useM3ESpring.js";
 
-export interface M3EMaterialShapeViewProps {
+export interface M3EMaterialShapeViewProps
+  extends Omit<
+    React.SVGAttributes<SVGSVGElement>,
+    "children" | "fill" | "className" | "style"
+  > {
   readonly shape: M3EShapeName;
   readonly toShape?: M3EShapeName;
   readonly morphProgress?: number;
@@ -28,18 +32,23 @@ export interface M3EMaterialShapeViewProps {
   readonly style?: React.CSSProperties;
 }
 
-export function MaterialShapeView({
-  shape,
-  toShape,
-  morphProgress: manualProgress,
-  size = 64,
-  scaleFactor = 0.88,
-  motionToken = "defaultSpatial",
-  fill = "currentColor",
-  "aria-label": ariaLabel,
-  className,
-  style,
-}: M3EMaterialShapeViewProps): React.JSX.Element {
+export const MaterialShapeView = React.forwardRef<SVGSVGElement, M3EMaterialShapeViewProps>(
+  function MaterialShapeView(
+    {
+      shape,
+      toShape,
+      morphProgress: manualProgress,
+      size = 64,
+      scaleFactor = 0.88,
+      motionToken = "defaultSpatial",
+      fill = "currentColor",
+      "aria-label": ariaLabel,
+      className,
+      style,
+      ...rest
+    },
+    ref,
+  ): React.JSX.Element {
   const { motionRef, prefersReducedMotion, paused } = useM3ERuntime();
   const pathRef = React.useRef<SVGPathElement | null>(null);
   const currentCubicsRef = React.useRef<readonly CubicTuple[]>(
@@ -198,6 +207,8 @@ export function MaterialShapeView({
 
   return (
     <svg
+      {...rest}
+      ref={ref}
       width={size}
       height={size}
       viewBox={`0 0 ${size} ${size}`}
@@ -212,4 +223,4 @@ export function MaterialShapeView({
       <path ref={pathRef} d={d} fill={fill} />
     </svg>
   );
-}
+});

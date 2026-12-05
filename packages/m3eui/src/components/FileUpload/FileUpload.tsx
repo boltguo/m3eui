@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { mergeProps } from "@base-ui/react/merge-props";
 import {
   FILE_UPLOAD_TOKENS,
 } from "../../tokens/topology.js";
@@ -12,6 +13,7 @@ import {
 import { formatLocalizedInteger, formatLocalizedNumber } from "../../i18n/index.js";
 import { IconButton } from "../IconButton/IconButton.js";
 import { LinearProgressIndicator } from "../ProgressIndicator/ProgressIndicator.js";
+import { assignRef } from "../../internal/assignRef.js";
 import { FieldErrorIconSvg, useFieldsetDisabled } from "../../internal/fieldOutline.js";
 import { CloseIcon } from "../../internal/icons.js";
 
@@ -29,7 +31,12 @@ export interface M3EUploadFileItem {
   readonly file?: File;
 }
 
-export interface M3EFileUploadDropzoneProps {
+type FileUploadRootAttributes = Omit<
+  React.HTMLAttributes<HTMLDivElement>,
+  "children" | "defaultValue" | "onChange"
+>;
+
+export interface M3EFileUploadDropzoneProps extends FileUploadRootAttributes {
   readonly accept?: string;
   readonly multiple?: boolean;
   readonly disabled?: boolean;
@@ -112,7 +119,10 @@ function matchesAccept(file: File, accept?: string): boolean {
   });
 }
 
-export function FileUploadDropzone({
+export const FileUploadDropzone = React.forwardRef<
+  HTMLDivElement,
+  M3EFileUploadDropzoneProps
+>(function FileUploadDropzone({
   accept,
   multiple = true,
   disabled = false,
@@ -122,7 +132,8 @@ export function FileUploadDropzone({
   onFilesAccepted,
   className,
   style,
-}: M3EFileUploadDropzoneProps): React.JSX.Element {
+  ...rest
+}, forwardedRef): React.JSX.Element {
   const { t } = useM3EI18n();
   const isDisabled = useFieldsetDisabled(disabled);
   const inputId = React.useId();
@@ -142,7 +153,50 @@ export function FileUploadDropzone({
 
   return (
     <div
-      ref={ref}
+      {...mergeProps<"div">(
+        {
+          onDragEnter: (e) => {
+            if (isDisabled) return;
+            e.preventDefault();
+            setIsDragOver(true);
+          },
+          onDragOver: (e) => {
+            if (isDisabled) return;
+            e.preventDefault();
+            if (!isDragOver) setIsDragOver(true);
+          },
+          onDragLeave: (e) => {
+            if (isDisabled) return;
+            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+              setIsDragOver(false);
+            }
+          },
+          onDrop: (e) => {
+            if (isDisabled) return;
+            e.preventDefault();
+            setIsDragOver(false);
+            const rawDropped = Array.from(e.dataTransfer.files ?? []);
+            const dropped = filterOnDrop
+              ? rawDropped.filter((f) => matchesAccept(f, accept))
+              : rawDropped;
+            if (dropped.length > 0) {
+              onFilesAccepted(multiple ? dropped : dropped.slice(0, 1));
+            }
+          },
+          onClick: (e) => {
+            if (isDisabled) return;
+            if (e.target !== inputRef.current) {
+              inputRef.current?.click();
+            }
+          },
+          ...pressHandlers,
+        },
+        rest,
+      )}
+      ref={(node) => {
+        ref(node);
+        assignRef(forwardedRef, node);
+      }}
       className={
         className ? `m3e-dropzone ${className}` : "m3e-dropzone"
       }
@@ -154,41 +208,6 @@ export function FileUploadDropzone({
         padding: `${FILE_UPLOAD_TOKENS.dropzonePadding}px`,
         ...style,
       }}
-      onDragEnter={(e) => {
-        if (isDisabled) return;
-        e.preventDefault();
-        setIsDragOver(true);
-      }}
-      onDragOver={(e) => {
-        if (isDisabled) return;
-        e.preventDefault();
-        if (!isDragOver) setIsDragOver(true);
-      }}
-      onDragLeave={(e) => {
-        if (isDisabled) return;
-        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
-          setIsDragOver(false);
-        }
-      }}
-      onDrop={(e) => {
-        if (isDisabled) return;
-        e.preventDefault();
-        setIsDragOver(false);
-        const rawDropped = Array.from(e.dataTransfer.files ?? []);
-        const dropped = filterOnDrop
-          ? rawDropped.filter((f) => matchesAccept(f, accept))
-          : rawDropped;
-        if (dropped.length > 0) {
-          onFilesAccepted(multiple ? dropped : dropped.slice(0, 1));
-        }
-      }}
-      onClick={(e) => {
-        if (isDisabled) return;
-        if (e.target !== inputRef.current) {
-          inputRef.current?.click();
-        }
-      }}
-      {...pressHandlers}
     >
       <input
         ref={inputRef}
@@ -228,9 +247,9 @@ export function FileUploadDropzone({
       </p>
     </div>
   );
-}
+});
 
-export interface M3EFileUploadProps {
+export interface M3EFileUploadProps extends FileUploadRootAttributes {
   readonly value?: readonly M3EUploadFileItem[];
   readonly defaultValue?: readonly M3EUploadFileItem[];
   readonly onValueChange?: (items: M3EUploadFileItem[]) => void;
@@ -246,7 +265,7 @@ export interface M3EFileUploadProps {
   readonly style?: React.CSSProperties;
 }
 
-export function FileUpload({
+export const FileUpload = React.forwardRef<HTMLDivElement, M3EFileUploadProps>(function FileUpload({
   value: controlledItems,
   defaultValue = [],
   onValueChange,
@@ -260,7 +279,8 @@ export function FileUpload({
   hint,
   className,
   style,
-}: M3EFileUploadProps): React.JSX.Element {
+  ...rest
+}, ref): React.JSX.Element {
   const { locale, t } = useM3EI18n();
   const isDisabled = useFieldsetDisabled(disabled);
   const [uncontrolledItems, setUncontrolledItems] =
@@ -377,6 +397,8 @@ export function FileUpload({
 
   return (
     <div
+      {...rest}
+      ref={ref}
       className={className ? `m3e-file-upload ${className}` : "m3e-file-upload"}
       style={style}
     >
@@ -476,4 +498,4 @@ export function FileUpload({
       ) : null}
     </div>
   );
-}
+});

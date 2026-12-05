@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Button as BaseButton } from "@base-ui/react/button";
+import { mergeProps } from "@base-ui/react/merge-props";
 import {
   type CornerTuple,
   resolveSegmentedListCorners,
@@ -27,7 +28,8 @@ const ListItemContext = React.createContext<ListItemContextValue>({
   variant: "standard",
 });
 
-export interface ListProps {
+export interface ListProps
+  extends Omit<React.HTMLAttributes<HTMLElement>, "children"> {
   readonly children: React.ReactNode;
   readonly label?: React.ReactNode;
   readonly variant?: ListVariant;
@@ -38,7 +40,7 @@ export interface ListProps {
   readonly style?: React.CSSProperties;
 }
 
-export function List({
+export const List = React.forwardRef<HTMLElement, ListProps>(function List({
   children,
   label,
   variant = "standard",
@@ -47,7 +49,8 @@ export function List({
   "aria-labelledby": ariaLabelledBy,
   className,
   style,
-}: ListProps): React.JSX.Element {
+  ...rest
+}, ref): React.JSX.Element {
   const autoLabelId = React.useId();
   const hasLabel = label !== undefined && label !== null && label !== false;
   const validChildren = React.Children.toArray(children).filter(React.isValidElement);
@@ -55,6 +58,8 @@ export function List({
 
   const ulNode = (
     <ul
+      {...(hasLabel ? undefined : rest)}
+      ref={hasLabel ? undefined : (ref as React.Ref<HTMLUListElement>)}
       role="list"
       aria-label={ariaLabel}
       aria-labelledby={
@@ -84,6 +89,8 @@ export function List({
 
   return (
     <div
+      {...rest}
+      ref={ref as React.Ref<HTMLDivElement>}
       className={className ? `m3e-list-group ${className}` : "m3e-list-group"}
       style={style}
     >
@@ -93,9 +100,10 @@ export function List({
       {ulNode}
     </div>
   );
-}
+});
 
-export interface ListItemProps {
+export interface ListItemProps
+  extends Omit<React.HTMLAttributes<HTMLElement>, "children" | "onClick"> {
   readonly headline: React.ReactNode;
   readonly supportingText?: React.ReactNode;
   readonly leading?: React.ReactNode;
@@ -121,7 +129,7 @@ function formatTupleBadge(c: CornerTuple): string {
   return `r:${a}/${b}/${d}/${e}`;
 }
 
-export function ListItem({
+export const ListItem = React.forwardRef<HTMLElement, ListItemProps>(function ListItem({
   headline,
   supportingText,
   leading,
@@ -139,7 +147,8 @@ export function ListItem({
   onClick,
   className,
   style,
-}: ListItemProps): React.JSX.Element {
+  ...rest
+}, ref): React.JSX.Element {
   const { index, count, variant } = React.useContext(ListItemContext);
   const { debugGeometry, direction } = useM3ERuntime();
   const selected = Boolean(selectedProp);
@@ -166,6 +175,7 @@ export function ListItem({
   const { ref: cornerRef, borderRadiusCss } = useM3ECornerSpringRef<HTMLElement>(
     targetCorners,
     "fastSpatial",
+    ref,
   );
 
   const position =
@@ -206,6 +216,7 @@ export function ListItem({
   if (!isInteractive) {
     return (
       <div
+        {...rest}
         ref={cornerRef as React.Ref<HTMLDivElement>}
         className={
           className
@@ -275,7 +286,7 @@ export function ListItem({
         rel={rel}
         render={render}
         disabled={disabled}
-        aria-pressed={selectedProp !== undefined ? selected : undefined}
+        aria-current={selected ? "page" : undefined}
         onClick={onClick}
         className="m3e-segmented-list__primary"
         {...pointerAndPressHandlers}
@@ -297,6 +308,7 @@ export function ListItem({
 
     return (
       <div
+        {...rest}
         ref={cornerRef as React.Ref<HTMLDivElement>}
         className={
           className
@@ -329,6 +341,10 @@ export function ListItem({
     ? `m3e-segmented-list__item ${className}`
     : "m3e-segmented-list__item";
   const singleStyle = { borderRadius: borderRadiusCss, ...style };
+  const singleProps = mergeProps<"button">(
+    pointerAndPressHandlers as unknown as React.ComponentPropsWithRef<"button">,
+    rest as React.ComponentPropsWithRef<"button">,
+  );
   const singleBody = (
     <>
       {mainBody}
@@ -344,13 +360,14 @@ export function ListItem({
   if (isLink) {
     return (
       <LinkActionElement
+        {...(singleProps as Record<string, unknown>)}
         ref={cornerRef}
         href={href}
         target={target}
         rel={rel}
         render={render}
         disabled={disabled}
-        aria-pressed={selectedProp !== undefined ? selected : undefined}
+        aria-current={selected ? "page" : undefined}
         onClick={onClick}
         className={singleClassName}
         style={singleStyle}
@@ -359,7 +376,6 @@ export function ListItem({
         data-pressed={isPressed ? "" : undefined}
         data-disabled={disabled ? "" : undefined}
         data-position={position}
-        {...pointerAndPressHandlers}
       >
         {singleBody}
       </LinkActionElement>
@@ -368,6 +384,7 @@ export function ListItem({
 
   return (
     <BaseButton
+      {...(singleProps as Record<string, unknown>)}
       ref={cornerRef as React.Ref<HTMLButtonElement>}
       type="button"
       disabled={disabled}
@@ -380,10 +397,9 @@ export function ListItem({
       data-pressed={isPressed ? "" : undefined}
       data-disabled={disabled ? "" : undefined}
       data-position={position}
-      {...pointerAndPressHandlers}
     >
       {singleBody}
     </BaseButton>
   );
-}
+});
 

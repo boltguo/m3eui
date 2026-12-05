@@ -8,7 +8,11 @@ import { CloseIcon, StatusSeverityGlyph } from "../../internal/icons.js";
 export type AlertSeverity = "info" | "success" | "warning" | "error";
 export type AlertVariant = "tonal" | "outlined" | "filled";
 
-export interface M3EAlertProps {
+export interface M3EAlertProps
+  extends Omit<
+    React.HTMLAttributes<HTMLDivElement>,
+    "title" | "children" | "role" | "className" | "style" | "onClose"
+  > {
   readonly severity?: AlertSeverity;
   readonly variant?: AlertVariant;
   readonly title?: React.ReactNode;
@@ -42,6 +46,7 @@ export const Alert = React.forwardRef<HTMLDivElement, M3EAlertProps>(
       role,
       className,
       style,
+      ...rest
     },
     ref,
   ) {
@@ -60,6 +65,7 @@ export const Alert = React.forwardRef<HTMLDivElement, M3EAlertProps>(
 
     return (
       <div
+        {...rest}
         ref={ref}
         role={resolvedRole}
         className={className ? `m3e-alert ${className}` : "m3e-alert"}

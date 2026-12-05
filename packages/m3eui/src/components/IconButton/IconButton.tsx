@@ -14,6 +14,7 @@ import { isToggleProps } from "../../internal/toggleProps.js";
 import { SpinnerIcon } from "../../internal/icons.js";
 import { LinkActionElement, isLinkRenderTarget } from "../../internal/link.js";
 import { useM3ERipple } from "../../internal/ripple.js";
+import { useFieldsetDisabled } from "../../internal/fieldOutline.js";
 import { useM3ERuntime } from "../../context/M3EContext.js";
 import { useM3ECornerSpringRef, usePressHoldState } from "../../hooks/useM3ESpring.js";
 import type { ButtonIntent } from "../Button/Button.js";
@@ -107,7 +108,7 @@ const ActionIconButton = React.forwardRef<HTMLElement, M3EIconButtonActionProps>
       variant = "standard",
       intent = "default",
       shape = "round",
-      disabled = false,
+      disabled: disabledProp,
       loading = false,
       onClick,
       type = "button",
@@ -121,6 +122,7 @@ const ActionIconButton = React.forwardRef<HTMLElement, M3EIconButtonActionProps>
     },
     ref,
   ) {
+    const disabled = useFieldsetDisabled(disabledProp);
     const isDisabled = disabled || loading;
     const { isPressed, pressHandlers } = usePressHoldState(isDisabled);
     const { rippleRef, rippleHandlers } = useM3ERipple(isDisabled);
@@ -260,7 +262,7 @@ const ToggleIconButton = React.forwardRef<
     widthVariant = "default",
     variant = "tonal",
     shape = "round",
-    disabled = false,
+    disabled: disabledProp,
     className,
     style,
     ...restProps
@@ -270,6 +272,7 @@ const ToggleIconButton = React.forwardRef<
   const [uncontrolledPressed, setUncontrolledPressed] =
     React.useState<boolean>(defaultPressed);
   const isSelected = controlledPressed ?? uncontrolledPressed;
+  const disabled = useFieldsetDisabled(disabledProp);
   const { isPressed: isPointerPressed, pressHandlers } =
     usePressHoldState(disabled);
   const { rippleRef, rippleHandlers } = useM3ERipple(disabled);

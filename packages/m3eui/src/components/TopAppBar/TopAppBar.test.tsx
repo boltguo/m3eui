@@ -2,7 +2,7 @@ import { act } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { PausedWrapper, setupDomTest } from "../../__tests__/domHarness.js";
 import { M3EProvider } from "../../context/M3EProvider.js";
-import { TopAppBar } from "./TopAppBar.js";
+import { AppBarRow, TopAppBar } from "./TopAppBar.js";
 
 describe("TopAppBar", () => {
   const dom = setupDomTest();
@@ -56,5 +56,25 @@ describe("TopAppBar", () => {
     );
     expect(appBarButtons.length).toBe(3);
     expect(appBarButtons[2]?.getAttribute("aria-label")).toBe("More actions");
+  });
+
+  it("forwards refs and DOM props on TopAppBar and AppBarRow", () => {
+    const barRef = { current: null as HTMLElement | null };
+    const rowRef = { current: null as HTMLDivElement | null };
+    act(() => {
+      dom.root.render(
+        <PausedWrapper locale="en-US">
+          <TopAppBar ref={barRef} data-testid="bar" title="Inbox" />
+          <AppBarRow
+            ref={rowRef}
+            data-testid="row"
+            items={[{ id: "a", label: "A", icon: <span>A</span> }]}
+          />
+        </PausedWrapper>,
+      );
+    });
+    expect(barRef.current?.tagName).toBe("HEADER");
+    expect(barRef.current?.dataset.testid).toBe("bar");
+    expect(rowRef.current?.dataset.testid).toBe("row");
   });
 });

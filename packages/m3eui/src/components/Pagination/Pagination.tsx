@@ -13,7 +13,8 @@ import { mergeInteractionHandlers, useM3ERipple } from "../../internal/ripple.js
 
 export type PaginationSize = "sm" | "md";
 
-export interface M3EPaginationProps {
+export interface M3EPaginationProps
+  extends Omit<React.HTMLAttributes<HTMLElement>, "children"> {
   readonly page?: number;
   readonly defaultPage?: number;
   readonly totalPages?: number;
@@ -254,6 +255,7 @@ export const Pagination = React.forwardRef<HTMLElement, M3EPaginationProps>(
       "aria-label": ariaLabel,
       className,
       style,
+      ...rest
     },
     ref,
   ): React.JSX.Element {
@@ -333,6 +335,7 @@ export const Pagination = React.forwardRef<HTMLElement, M3EPaginationProps>(
 
   return (
     <nav
+      {...rest}
       ref={ref}
       aria-label={ariaLabel ?? t("pagination.ariaLabel")}
       className={className ? `m3e-pagination ${className}` : "m3e-pagination"}

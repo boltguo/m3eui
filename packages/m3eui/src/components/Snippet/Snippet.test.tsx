@@ -15,6 +15,7 @@ describe("Snippet & CopyButton", () => {
         <PausedWrapper locale="zh-CN">
           <Snippet
             ref={snippetRef}
+            data-testid="snip"
             code="npx m3eui init"
             onCopy={(val) => {
               copiedSnippet = val;
@@ -25,6 +26,7 @@ describe("Snippet & CopyButton", () => {
     });
 
     expect(snippetRef.current).toBe(dom.container.querySelector(".m3e-snippet"));
+    expect(snippetRef.current?.dataset.testid).toBe("snip");
     const snippetCopyBtn = dom.container.querySelector<HTMLButtonElement>(
       ".m3e-snippet .m3e-copy-button",
     );
@@ -65,5 +67,24 @@ describe("Snippet & CopyButton", () => {
         configurable: true,
       });
     }
+  });
+
+  it("forwards CopyButton ref/props and announces the copied state outside the button", async () => {
+    const ref = React.createRef<HTMLButtonElement>();
+    act(() => {
+      dom.root.render(
+        <PausedWrapper locale="en-US">
+          <CopyButton ref={ref} data-testid="copy" value="x" />
+        </PausedWrapper>,
+      );
+    });
+    expect(ref.current?.dataset.testid).toBe("copy");
+    const status = dom.container.querySelector('[role="status"]')!;
+    expect(ref.current!.contains(status)).toBe(false);
+    expect(status.textContent).toBe("");
+    await act(async () => {
+      ref.current!.click();
+    });
+    expect(status.textContent).toBe("Copied");
   });
 });

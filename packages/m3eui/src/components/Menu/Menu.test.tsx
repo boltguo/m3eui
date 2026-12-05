@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { PausedWrapper, setupDomTest } from "../../__tests__/domHarness.js";
 import { M3EProvider } from "../../context/M3EProvider.js";
 import { Button } from "../Button/Button.js";
-import { DropdownMenu } from "./Menu.js";
+import { ContextMenu, DropdownMenu } from "./Menu.js";
 
 describe("Menu", () => {
   const dom = setupDomTest();
@@ -157,5 +157,20 @@ describe("Menu", () => {
       item.click();
     });
     expect(selected).toBe(false);
+  });
+
+  it("forwards ContextMenu ref and DOM props to the trigger area", () => {
+    const ref = { current: null as HTMLDivElement | null };
+    act(() => {
+      dom.root.render(
+        <PausedWrapper locale="en-US">
+          <ContextMenu ref={ref} data-testid="ctx" items={[{ id: "a", label: "A" }]}>
+            Area
+          </ContextMenu>
+        </PausedWrapper>,
+      );
+    });
+    expect(ref.current?.classList.contains("m3e-context-menu__trigger")).toBe(true);
+    expect(ref.current?.dataset.testid).toBe("ctx");
   });
 });

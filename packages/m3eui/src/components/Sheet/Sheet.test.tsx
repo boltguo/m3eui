@@ -62,4 +62,19 @@ describe("Sheet", () => {
     expect(nonModalSheet).not.toBeNull();
     expect(document.body.querySelector(".m3e-sheet__backdrop")).toBeNull();
   });
+
+  it("forwards ref and DOM props to the popup", () => {
+    const ref = { current: null as HTMLDivElement | null };
+    act(() => {
+      dom.root.render(
+        <PausedWrapper locale="en-US">
+          <Sheet ref={ref} data-testid="sheet" open title="Panel">
+            Body
+          </Sheet>
+        </PausedWrapper>,
+      );
+    });
+    expect(ref.current?.classList.contains("m3e-sheet__popup")).toBe(true);
+    expect(ref.current?.dataset.testid).toBe("sheet");
+  });
 });

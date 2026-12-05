@@ -6,7 +6,11 @@ import {
   SCROLL_AREA_TOKENS,
 } from "../../tokens/topology.js";
 
-export interface M3EScrollAreaProps {
+export interface M3EScrollAreaProps
+  extends Omit<
+    React.HTMLAttributes<HTMLDivElement>,
+    "children" | "className" | "style"
+  > {
   readonly children: React.ReactNode;
   readonly maxHeight?: number | string;
   readonly orientation?: "vertical" | "horizontal" | "both";
@@ -16,7 +20,14 @@ export interface M3EScrollAreaProps {
 
 export const ScrollArea = React.forwardRef<HTMLDivElement, M3EScrollAreaProps>(
   function ScrollArea(
-    { children, maxHeight = 220, orientation = "vertical", className, style },
+    {
+      children,
+      maxHeight = 220,
+      orientation = "vertical",
+      className,
+      style,
+      ...rest
+    },
     ref,
   ): React.JSX.Element {
     const showVertical = orientation === "vertical" || orientation === "both";
@@ -24,6 +35,7 @@ export const ScrollArea = React.forwardRef<HTMLDivElement, M3EScrollAreaProps>(
 
     return (
       <BaseScrollArea.Root
+        {...rest}
         ref={ref}
         className={
           className ? `m3e-scroll-area ${className}` : "m3e-scroll-area"

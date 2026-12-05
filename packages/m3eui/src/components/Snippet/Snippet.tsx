@@ -1,15 +1,18 @@
 "use client";
 
 import * as React from "react";
+import { mergeProps } from "@base-ui/react/merge-props";
 import {
   KBD_SNIPPET_TOKENS,
 } from "../../tokens/topology.js";
 import { useM3EI18n } from "../../context/M3EContext.js";
 import { useM3EScalarSpringEffect, usePressHoldState } from "../../hooks/useM3ESpring.js";
+import { assignRef } from "../../internal/assignRef.js";
 import { CheckIcon } from "../../internal/icons.js";
 import { mergeInteractionHandlers, useM3ERipple } from "../../internal/ripple.js";
 
-export interface M3ECopyButtonProps {
+export interface M3ECopyButtonProps
+  extends Omit<React.HTMLAttributes<HTMLButtonElement>, "children" | "onCopy"> {
   readonly value: string;
   readonly timeout?: number;
   readonly onCopy?: (value: string) => unknown;
@@ -62,7 +65,7 @@ function CopyErrorSvg() {
   );
 }
 
-export function CopyButton({
+export const CopyButton = React.forwardRef<HTMLButtonElement, M3ECopyButtonProps>(function CopyButton({
   value,
   timeout = 1800,
   onCopy,
@@ -74,7 +77,8 @@ export function CopyButton({
   disabled = false,
   className,
   style,
-}: M3ECopyButtonProps): React.JSX.Element {
+  ...rest
+}, ref): React.JSX.Element {
   const { t } = useM3EI18n();
   const [status, setStatus] = React.useState<"idle" | "copied" | "error">("idle");
   const copied = status === "copied";
@@ -133,41 +137,50 @@ export function CopyButton({
       : resolvedCopyText;
 
   return (
-    <button
-      ref={btnRef}
-      type="button"
-      disabled={disabled}
-      aria-label={activeAriaLabel}
-      onClick={() => void handleCopy()}
-      className={className ? `m3e-copy-button ${className}` : "m3e-copy-button"}
-      data-variant={variant}
-      data-copied={copied ? "" : undefined}
-      data-error={failed ? "" : undefined}
-      data-pressed={isPressed ? "" : undefined}
-      style={{
-        width: `${KBD_SNIPPET_TOKENS.copyButtonSize}px`,
-        height: `${KBD_SNIPPET_TOKENS.copyButtonSize}px`,
-        borderRadius: `${initRadius.toFixed(1)}px`,
-        ...style,
-      }}
-      {...mergedHandlers}
-    >
-      <span ref={rippleRef} className="m3e-ripple" aria-hidden="true" />
-      {copied ? (
-        <CheckIcon size={16} strokeWidth={2.5} />
-      ) : failed ? (
-        <CopyErrorSvg />
-      ) : (
-        <CopyClipboardSvg />
-      )}
+    <>
+      <button
+        {...mergeProps<"button">(
+          mergedHandlers as unknown as React.ComponentPropsWithRef<"button">,
+          rest as React.ComponentPropsWithRef<"button">,
+          { onClick: () => void handleCopy() },
+        )}
+        ref={(node) => {
+          btnRef.current = node;
+          assignRef(ref, node);
+        }}
+        type="button"
+        disabled={disabled}
+        aria-label={activeAriaLabel}
+        className={className ? `m3e-copy-button ${className}` : "m3e-copy-button"}
+        data-variant={variant}
+        data-copied={copied ? "" : undefined}
+        data-error={failed ? "" : undefined}
+        data-pressed={isPressed ? "" : undefined}
+        style={{
+          width: `${KBD_SNIPPET_TOKENS.copyButtonSize}px`,
+          height: `${KBD_SNIPPET_TOKENS.copyButtonSize}px`,
+          borderRadius: `${initRadius.toFixed(1)}px`,
+          ...style,
+        }}
+      >
+        <span ref={rippleRef} className="m3e-ripple" aria-hidden="true" />
+        {copied ? (
+          <CheckIcon size={16} strokeWidth={2.5} />
+        ) : failed ? (
+          <CopyErrorSvg />
+        ) : (
+          <CopyClipboardSvg />
+        )}
+      </button>
       <span role="status" aria-live="polite" className="m3e-sr-only">
         {copied ? resolvedCopiedText : failed ? resolvedErrorText : ""}
       </span>
-    </button>
+    </>
   );
-}
+});
 
-export interface M3ESnippetProps {
+export interface M3ESnippetProps
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "children" | "onCopy"> {
   readonly code: string | readonly string[];
   readonly symbol?: React.ReactNode | false;
   readonly variant?: "filled" | "outlined";
@@ -189,6 +202,7 @@ export const Snippet = React.forwardRef<HTMLDivElement, M3ESnippetProps>(
       onCopyError,
       className,
       style,
+      ...rest
     },
     ref,
   ): React.JSX.Element {
@@ -197,6 +211,7 @@ export const Snippet = React.forwardRef<HTMLDivElement, M3ESnippetProps>(
 
     return (
       <div
+        {...rest}
         ref={ref}
         className={className ? `m3e-snippet ${className}` : "m3e-snippet"}
       data-variant={variant}

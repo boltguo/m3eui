@@ -28,7 +28,8 @@ import { useM3ERipple } from "../../internal/ripple.js";
 
 export type { NavigationDestination };
 
-export interface M3ENavigationBarProps<Value extends string = string> {
+export interface M3ENavigationBarProps<Value extends string = string>
+  extends Omit<React.HTMLAttributes<HTMLElement>, "children"> {
   readonly items: readonly NavigationDestination<Value>[];
   readonly value: Value;
   readonly onValueChange: (value: Value) => void;
@@ -190,12 +191,14 @@ function NavigationBarInner<Value extends string = string>(
     "aria-label": ariaLabel,
     className,
     style,
+    ...rest
   }: M3ENavigationBarProps<Value>,
   ref: React.ForwardedRef<HTMLElement>,
 ): React.JSX.Element {
   const { t } = useM3ERuntime();
   return (
     <nav
+      {...rest}
       ref={ref}
       aria-label={ariaLabel ?? t("navigation.barLabel")}
       className={className ? `m3e-nav-bar ${className}` : "m3e-nav-bar"}
@@ -262,7 +265,8 @@ function MenuToggleSvg({
   );
 }
 
-export interface M3ENavigationRailProps<Value extends string = string> {
+export interface M3ENavigationRailProps<Value extends string = string>
+  extends Omit<React.HTMLAttributes<HTMLElement>, "children"> {
   readonly items: readonly NavigationDestination<Value>[];
   readonly value: Value | null;
   readonly onValueChange: (value: Value) => void;
@@ -339,6 +343,7 @@ function NavigationRailInner<Value extends string = string>(
     "aria-label": ariaLabel,
     className,
     style,
+    ...rest
   }: M3ENavigationRailProps<Value>,
   ref: React.ForwardedRef<HTMLElement>,
 ): React.JSX.Element {
@@ -424,6 +429,7 @@ function NavigationRailInner<Value extends string = string>(
   return (
     <>
       <nav
+        {...rest}
         ref={mergeRailRef}
         aria-label={resolvedLabel}
         className={cx("m3e-nav-rail")}

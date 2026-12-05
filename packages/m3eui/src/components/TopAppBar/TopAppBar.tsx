@@ -30,7 +30,8 @@ export interface AppBarActionItem {
   readonly separatorBefore?: boolean;
 }
 
-export interface M3EAppBarRowProps {
+export interface M3EAppBarRowProps
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {
   readonly items: readonly AppBarActionItem[];
   readonly maxVisibleItems?: number;
   readonly "aria-label"?: string;
@@ -48,6 +49,7 @@ export const AppBarRow = React.forwardRef<HTMLDivElement, M3EAppBarRowProps>(
       moreActionsLabel,
       className,
       style,
+      ...rest
     },
     ref,
   ): React.JSX.Element {
@@ -106,6 +108,7 @@ export const AppBarRow = React.forwardRef<HTMLDivElement, M3EAppBarRowProps>(
 
   return (
     <Toolbar.Root
+      {...rest}
       ref={(node) => {
         rowRef.current = node;
         assignRef(ref, node);
@@ -147,7 +150,8 @@ export const AppBarRow = React.forwardRef<HTMLDivElement, M3EAppBarRowProps>(
   );
 });
 
-export interface M3ETopAppBarProps {
+export interface M3ETopAppBarProps
+  extends Omit<React.HTMLAttributes<HTMLElement>, "children" | "title"> {
   readonly title: React.ReactNode;
   readonly subtitle?: React.ReactNode;
   readonly variant?: TopAppBarVariant;
@@ -179,6 +183,7 @@ export const TopAppBar = React.forwardRef<HTMLElement, M3ETopAppBarProps>(
       scrollTargetRef,
       className,
       style,
+      ...rest
     },
     ref,
   ): React.JSX.Element {
@@ -398,6 +403,7 @@ export const TopAppBar = React.forwardRef<HTMLElement, M3ETopAppBarProps>(
 
   return (
     <header
+      {...rest}
       className={className ? `m3e-top-app-bar ${className}` : "m3e-top-app-bar"}
       data-variant={variant}
       ref={(node) => {

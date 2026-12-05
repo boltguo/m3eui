@@ -1,4 +1,5 @@
 import * as React from "react";
+import { mergeProps } from "@base-ui/react/merge-props";
 import { DATE_PICKER_TOKENS } from "../tokens/topology.js";
 import { useM3ERuntime } from "../context/M3EContext.js";
 import { usePressHoldState } from "../hooks/useM3ESpring.js";
@@ -233,6 +234,7 @@ export function DateCalendar({
   onDayPick,
   onPreview,
   onMouseLeave,
+  rootProps,
   className,
   style,
 }: {
@@ -250,6 +252,7 @@ export function DateCalendar({
   readonly onDayPick: (iso: string) => void;
   readonly onPreview?: (iso: string) => void;
   readonly onMouseLeave?: () => void;
+  readonly rootProps?: React.HTMLAttributes<HTMLDivElement>;
   readonly className?: string;
   readonly style?: React.CSSProperties;
 }): React.JSX.Element {
@@ -511,6 +514,7 @@ export function DateCalendar({
 
   return (
     <div
+      {...mergeProps<"div">({ onMouseLeave }, rootProps)}
       ref={containerRef}
       className={className ? `${rootClassName} ${className}` : rootClassName}
       style={{
@@ -518,7 +522,6 @@ export function DateCalendar({
         padding: `${DATE_PICKER_TOKENS.padding}px`,
         ...style,
       }}
-      onMouseLeave={onMouseLeave}
     >
       {header}
 

@@ -1,9 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { useFormReset } from "../../internal/formField.js";
+import { joinIds, useFormReset } from "../../internal/formField.js";
 import { Field as BaseField } from "@base-ui/react/field";
 import { Input as BaseInput } from "@base-ui/react/input";
+import { mergeProps } from "@base-ui/react/merge-props";
 import { useM3EI18n } from "../../context/M3EContext.js";
 import {
   FieldErrorIconSvg,
@@ -70,7 +71,12 @@ interface TextFieldBaseProps {
   readonly style?: React.CSSProperties;
 }
 
-export interface M3ETextFieldSingleLineProps extends TextFieldBaseProps {
+export interface M3ETextFieldSingleLineProps
+  extends TextFieldBaseProps,
+    Omit<
+      React.InputHTMLAttributes<HTMLInputElement>,
+      keyof TextFieldBaseProps | "type" | "children" | "autoComplete" | "inputMode" | "enterKeyHint"
+    > {
   readonly multiline?: false;
   readonly type?: "text" | "email" | "password" | "search" | "tel" | "url";
   readonly autoComplete?: string;
@@ -85,7 +91,9 @@ export interface M3ETextFieldSingleLineProps extends TextFieldBaseProps {
   readonly trailingIcon?: React.ReactNode;
 }
 
-export interface M3ETextFieldMultilineProps extends TextFieldBaseProps {
+export interface M3ETextFieldMultilineProps
+  extends TextFieldBaseProps,
+    Omit<React.TextareaHTMLAttributes<HTMLTextAreaElement>, keyof TextFieldBaseProps | "children"> {
   readonly multiline: true;
   readonly rows?: number;
 }
@@ -372,12 +380,23 @@ const SingleLineField = React.forwardRef<HTMLInputElement, M3ETextFieldSingleLin
       suffixText,
       leadingIcon,
       trailingIcon,
-      ...frameProps
+      multiline: _multiline,
+      label,
+      name,
+      description,
+      errorMessage,
+      invalid,
+      validate,
+      className,
+      style,
+      "aria-describedby": ariaDescribedBy,
+      ...rest
     },
     ref,
   ) {
     const { t } = useM3EI18n();
     const isDisabled = useFieldsetDisabled(disabled);
+    const affixId = React.useId();
     const {
       controlRef: inputRef,
       value: currentVal,
@@ -395,7 +414,14 @@ const SingleLineField = React.forwardRef<HTMLInputElement, M3ETextFieldSingleLin
 
     return (
       <FieldFrame
-        {...frameProps}
+        label={label}
+        name={name}
+        description={description}
+        errorMessage={errorMessage}
+        invalid={invalid}
+        validate={validate}
+        className={className}
+        style={style}
         variant={variant}
         labelPosition={labelPosition}
         required={required}
@@ -450,7 +476,7 @@ const SingleLineField = React.forwardRef<HTMLInputElement, M3ETextFieldSingleLin
       >
         <div className="m3e-text-field__input-line">
           {prefixText ? (
-            <span className="m3e-text-field__text-affix" aria-hidden="true">
+            <span id={`${affixId}-prefix`} className="m3e-text-field__text-affix" aria-hidden="true">
               {prefixText}
             </span>
           ) : null}
@@ -466,8 +492,6 @@ const SingleLineField = React.forwardRef<HTMLInputElement, M3ETextFieldSingleLin
             type={effectiveType}
             value={currentVal}
             onValueChange={handleChange}
-            onFocus={() => setIsFocused(true)}
-            onBlur={() => setIsFocused(false)}
             placeholder={placeholder}
             required={required}
             readOnly={readOnly}
@@ -480,11 +504,20 @@ const SingleLineField = React.forwardRef<HTMLInputElement, M3ETextFieldSingleLin
             autoCorrect={isIdentifierField ? "off" : undefined}
             autoCapitalize={isIdentifierField ? "none" : undefined}
             spellCheck={isIdentifierField ? false : undefined}
+            aria-describedby={joinIds(
+              ariaDescribedBy,
+              prefixText ? `${affixId}-prefix` : undefined,
+              suffixText ? `${affixId}-suffix` : undefined,
+            )}
             className="m3e-text-field__input"
+            {...mergeProps<"input">(
+              { onFocus: () => setIsFocused(true), onBlur: () => setIsFocused(false) },
+              rest,
+            )}
           />
 
           {suffixText ? (
-            <span className="m3e-text-field__text-affix" aria-hidden="true">
+            <span id={`${affixId}-suffix`} className="m3e-text-field__text-affix" aria-hidden="true">
               {suffixText}
             </span>
           ) : null}
@@ -512,7 +545,16 @@ const MultilineField = React.forwardRef<
     readOnly = false,
     maxLength,
     showCharacterCount = false,
-    ...frameProps
+    multiline: _multiline,
+    label,
+    name,
+    description,
+    errorMessage,
+    invalid,
+    validate,
+    className,
+    style,
+    ...rest
   },
   ref,
 ) {
@@ -527,7 +569,14 @@ const MultilineField = React.forwardRef<
 
   return (
     <FieldFrame
-      {...frameProps}
+      label={label}
+      name={name}
+      description={description}
+      errorMessage={errorMessage}
+      invalid={invalid}
+      validate={validate}
+      className={className}
+      style={style}
       variant={variant}
       labelPosition={labelPosition}
       required={required}
@@ -540,6 +589,7 @@ const MultilineField = React.forwardRef<
       textarea
     >
       <BaseField.Control
+        {...(rest as BaseField.Control.Props)}
         id={id}
         required={required}
         readOnly={readOnly}

@@ -97,4 +97,21 @@ describe("FloatingToolbar", () => {
       });
     }
   });
+
+  it("forwards ref and DOM props to the layout root", () => {
+    const ref = { current: null as HTMLDivElement | null };
+    act(() => {
+      dom.root.render(
+        <PausedWrapper locale="en-US">
+          <FloatingToolbar
+            ref={ref}
+            data-testid="ft"
+            items={[{ id: "cut", label: "Cut", icon: <span>X</span> }]}
+          />
+        </PausedWrapper>,
+      );
+    });
+    expect(ref.current?.classList.contains("m3e-floating-toolbar-layout")).toBe(true);
+    expect(ref.current?.dataset.testid).toBe("ft");
+  });
 });

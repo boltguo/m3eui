@@ -208,4 +208,19 @@ describe("SearchBar & SearchView", () => {
       "HCT tonal palettes",
     );
   });
+
+  it("forwards ref to the form and passes DOM props to the input", () => {
+    const ref = React.createRef<HTMLFormElement>();
+    act(() => {
+      dom.root.render(
+        <PausedWrapper locale="en-US">
+          <SearchBar ref={ref} data-testid="query" enterKeyHint="search" />
+        </PausedWrapper>,
+      );
+    });
+    expect(ref.current?.tagName).toBe("FORM");
+    const input = ref.current?.querySelector("input");
+    expect(input?.dataset.testid).toBe("query");
+    expect(input?.getAttribute("enterkeyhint")).toBe("search");
+  });
 });

@@ -67,6 +67,10 @@ export function FormHiddenValue({
   );
 }
 
+export function joinIds(...ids: readonly (string | false | null | undefined)[]): string | undefined {
+  return ids.filter(Boolean).join(" ") || undefined;
+}
+
 export function useFormReset(
   elementRef: React.RefObject<HTMLElement | null>,
   onReset: () => void,

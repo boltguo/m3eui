@@ -164,4 +164,20 @@ describe("TimePicker & TimePickerField", () => {
     });
     expect(onTimeCommit).not.toHaveBeenCalled();
   });
+
+  it("forwards refs and passes DOM props for TimePicker and TimePickerField", () => {
+    const pickerRef = { current: null as HTMLDivElement | null };
+    const fieldRef = { current: null as HTMLButtonElement | null };
+    act(() => {
+      dom.root.render(
+        <PausedWrapper locale="en-US">
+          <TimePicker ref={pickerRef} data-testid="picker" />
+          <TimePickerField ref={fieldRef} label="Start" data-testid="field" />
+        </PausedWrapper>,
+      );
+    });
+    expect(pickerRef.current?.dataset.testid).toBe("picker");
+    expect(fieldRef.current?.tagName).toBe("BUTTON");
+    expect(fieldRef.current?.dataset.testid).toBe("field");
+  });
 });

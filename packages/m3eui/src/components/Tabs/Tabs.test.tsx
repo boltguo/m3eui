@@ -41,18 +41,21 @@ describe("Tabs", () => {
             ref={(el) => {
               rootEl = el;
             }}
+            data-testid="root"
             defaultValue="a"
           >
             <TabsList
               ref={(el) => {
                 listEl = el;
               }}
+              data-testid="list"
               aria-label="Ref tabs"
             >
               <Tab
                 ref={(el) => {
                   tabEl = el;
                 }}
+                data-testid="tab"
                 value="a"
               >
                 Tab A
@@ -62,6 +65,7 @@ describe("Tabs", () => {
               ref={(el) => {
                 panelEl = el;
               }}
+              data-testid="panel"
               value="a"
             >
               Panel A
@@ -75,5 +79,8 @@ describe("Tabs", () => {
     expect(listEl).toBeInstanceOf(HTMLDivElement);
     expect(tabEl).toBeInstanceOf(HTMLButtonElement);
     expect(panelEl).toBeInstanceOf(HTMLDivElement);
+    expect(
+      [rootEl, listEl, tabEl, panelEl].map((el) => (el as HTMLElement | null)?.dataset.testid),
+    ).toEqual(["root", "list", "tab", "panel"]);
   });
 });

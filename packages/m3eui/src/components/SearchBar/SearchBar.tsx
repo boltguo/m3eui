@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Autocomplete as BaseAutocomplete } from "@base-ui/react/autocomplete";
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
+import { mergeProps } from "@base-ui/react/merge-props";
 import {
   SEARCH_BAR_TOKENS,
   SEARCH_VIEW_TOKENS,
@@ -109,7 +110,14 @@ export interface SearchSuggestion {
   readonly icon?: React.ReactNode;
 }
 
-export interface M3ESearchBarProps {
+const NO_SUGGESTIONS: readonly SearchSuggestion[] = [];
+const NO_RECENT: readonly string[] = [];
+
+export interface M3ESearchBarProps
+  extends Omit<
+    React.InputHTMLAttributes<HTMLInputElement>,
+    "children" | "value" | "defaultValue" | "size" | "type" | "placeholder" | "disabled"
+  > {
   readonly suggestions?: readonly SearchSuggestion[];
   readonly value?: string;
   readonly defaultValue?: string;
@@ -207,7 +215,7 @@ function SearchSuggestionRow({
 export const SearchBar = React.forwardRef<HTMLFormElement, M3ESearchBarProps>(
   function SearchBar(
     {
-      suggestions = [],
+      suggestions = NO_SUGGESTIONS,
       value: controlledValue,
       defaultValue = "",
       onValueChange,
@@ -220,6 +228,7 @@ export const SearchBar = React.forwardRef<HTMLFormElement, M3ESearchBarProps>(
       disabled = false,
       className,
       style,
+      ...rest
     },
     forwardedRef,
   ): React.JSX.Element {
@@ -323,10 +332,15 @@ export const SearchBar = React.forwardRef<HTMLFormElement, M3ESearchBarProps>(
               placeholder={resolvedPlaceholder}
               aria-label={resolvedAriaLabel}
               className="m3e-search-bar__input"
-              onCompositionEnd={(e) => {
-                lastCompositionEndAtRef.current = e.nativeEvent.timeStamp;
-              }}
-              onKeyDown={handleInputKeyDown}
+              {...mergeProps<"input">(
+                {
+                  onCompositionEnd: (e) => {
+                    lastCompositionEndAtRef.current = e.nativeEvent.timeStamp;
+                  },
+                  onKeyDown: handleInputKeyDown,
+                },
+                rest,
+              )}
             />
 
             <div className="m3e-search-bar__actions">
@@ -775,9 +789,9 @@ export function SearchView({
   defaultValue = "",
   onValueChange,
   onSearchSubmit,
-  recentSearches = [],
+  recentSearches = NO_RECENT,
   onClearRecent,
-  suggestions = [],
+  suggestions = NO_SUGGESTIONS,
   placeholder,
   "aria-label": ariaLabel,
   trailingSlot,

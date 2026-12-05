@@ -5,7 +5,8 @@ import { Popover as BasePopover } from "@base-ui/react/popover";
 import { useM3EPortalContainer } from "../../context/M3EPortal.js";
 import { useAdaptivePositionMethod } from "../../internal/positionMethod.js";
 
-export interface M3EPopoverProps {
+export interface M3EPopoverProps
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "children" | "title"> {
   readonly open?: boolean;
   readonly defaultOpen?: boolean;
   readonly onOpenChange?: (open: boolean) => void;
@@ -58,6 +59,7 @@ export const Popover = React.forwardRef<HTMLDivElement, M3EPopoverProps>(
       children,
       className,
       style,
+      ...rest
     },
     ref,
   ): React.JSX.Element {
@@ -99,6 +101,7 @@ export const Popover = React.forwardRef<HTMLDivElement, M3EPopoverProps>(
             className="m3e-popover__positioner"
           >
             <BasePopover.Popup
+              {...rest}
               ref={ref}
               aria-label={title ? undefined : ariaLabel}
               className={className ? `m3e-popover ${className}` : "m3e-popover"}

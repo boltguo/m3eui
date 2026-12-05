@@ -242,6 +242,9 @@ describe("Form & Fieldset", () => {
                 fieldsetEl = el;
               }}
               legend="Account"
+              description="Credentials"
+              data-testid="account"
+              aria-describedby="external"
             >
               <span>Child</span>
             </Fieldset>
@@ -252,5 +255,10 @@ describe("Form & Fieldset", () => {
 
     expect(formEl).toBeInstanceOf(HTMLFormElement);
     expect(fieldsetEl).toBeInstanceOf(HTMLFieldSetElement);
+    const fieldset = fieldsetEl as unknown as HTMLFieldSetElement;
+    expect(fieldset.dataset.testid).toBe("account");
+    const [external, descId] = fieldset.getAttribute("aria-describedby")!.split(" ");
+    expect(external).toBe("external");
+    expect(document.getElementById(descId!)?.textContent).toBe("Credentials");
   });
 });

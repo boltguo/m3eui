@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { mergeProps } from "@base-ui/react/merge-props";
 import { Switch as BaseSwitch } from "@base-ui/react/switch";
 import {
   SWITCH_TOKENS,
@@ -9,11 +10,15 @@ import {
 import { useM3ERuntime } from "../../context/M3EContext.js";
 import { useM3EScalarSpringEffect, usePressHoldState } from "../../hooks/useM3ESpring.js";
 import { useFieldsetDisabled } from "../../internal/fieldOutline.js";
-import { FormFieldScope, useFormReset } from "../../internal/formField.js";
+import { FormFieldScope, joinIds, useFormReset } from "../../internal/formField.js";
 import { CheckIcon, CloseIcon } from "../../internal/icons.js";
 import { mergeInteractionHandlers, useM3ERipple } from "../../internal/ripple.js";
 
-export interface M3ESwitchProps {
+export interface M3ESwitchProps
+  extends Omit<
+    React.HTMLAttributes<HTMLElement>,
+    "children" | "defaultValue" | "defaultChecked" | "onChange"
+  > {
   readonly checked?: boolean;
   readonly defaultChecked?: boolean;
   readonly onCheckedChange?: (checked: boolean) => void;
@@ -49,13 +54,16 @@ export const Switch = React.forwardRef<HTMLElement, M3ESwitchProps>(
       checkedIcon,
       uncheckedIcon,
       "aria-label": ariaLabel,
+      "aria-describedby": ariaDescribedBy,
       className,
       style,
+      ...rest
     },
     ref,
   ) {
     const { debugGeometry, direction } = useM3ERuntime();
     const isDisabled = useFieldsetDisabled(disabled);
+    const descriptionId = React.useId();
     const [uncontrolledChecked, setUncontrolledChecked] =
       React.useState<boolean>(defaultChecked);
     const isChecked = controlledChecked ?? uncontrolledChecked;
@@ -133,6 +141,7 @@ export const Switch = React.forwardRef<HTMLElement, M3ESwitchProps>(
       readOnly={readOnly}
       required={required}
       aria-label={ariaLabel}
+      aria-describedby={joinIds(ariaDescribedBy, label && description ? descriptionId : undefined)}
       onCheckedChange={(next) => {
         if (controlledChecked === undefined) {
           setUncontrolledChecked(next);
@@ -144,7 +153,10 @@ export const Switch = React.forwardRef<HTMLElement, M3ESwitchProps>(
       }
       style={!label ? style : undefined}
       data-pressed={isPressed ? "" : undefined}
-      {...(label ? keyboardHandlers : mergedHandlers)}
+      {...mergeProps<"span">(
+        (label ? keyboardHandlers : mergedHandlers) as React.ComponentProps<"span">,
+        rest,
+      )}
     >
       <BaseSwitch.Thumb
         ref={thumbRef}
@@ -210,7 +222,7 @@ export const Switch = React.forwardRef<HTMLElement, M3ESwitchProps>(
       <span className="m3e-control-row__text">
         <span className="m3e-control-row__label">{label}</span>
         {description ? (
-          <span className="m3e-control-row__description">{description}</span>
+          <span id={descriptionId} className="m3e-control-row__description">{description}</span>
         ) : null}
       </span>
       {switchNode}

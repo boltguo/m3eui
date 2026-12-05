@@ -67,4 +67,16 @@ describe("OTPField", () => {
       "Invalid verification code",
     );
   });
+
+  it("forwards ref and passes DOM props to the root", () => {
+    const ref = { current: null as HTMLDivElement | null };
+    act(() => {
+      dom.root.render(
+        <PausedWrapper locale="en-US">
+          <OTPField ref={ref} data-testid="otp" />
+        </PausedWrapper>,
+      );
+    });
+    expect(ref.current?.dataset.testid).toBe("otp");
+  });
 });

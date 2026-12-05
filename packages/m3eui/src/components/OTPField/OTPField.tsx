@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useFormReset } from "../../internal/formField.js";
+import { joinIds, useFormReset } from "../../internal/formField.js";
 import { Field as BaseField } from "@base-ui/react/field";
 import { OTPField as BaseOTPField } from "@base-ui/react/otp-field";
 import {
@@ -13,7 +13,8 @@ import { useM3ECornerSpringRef } from "../../hooks/useM3ESpring.js";
 import { assignRef } from "../../internal/assignRef.js";
 import { FieldErrorIconSvg, useFieldsetDisabled } from "../../internal/fieldOutline.js";
 
-export interface M3EOTPFieldProps {
+export interface M3EOTPFieldProps
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "children" | "defaultValue" | "onChange"> {
   readonly length?: number;
   readonly separatorAfterIndex?: number;
   readonly value?: string;
@@ -100,8 +101,10 @@ export const OTPField = React.forwardRef<HTMLDivElement, M3EOTPFieldProps>(
       enableWebOTP = false,
       disabled,
       "aria-label": ariaLabel,
+      "aria-describedby": ariaDescribedBy,
       className,
       style,
+      ...rest
     },
     ref,
   ): React.JSX.Element {
@@ -125,6 +128,13 @@ export const OTPField = React.forwardRef<HTMLDivElement, M3EOTPFieldProps>(
     controlledValue === undefined,
   );
 
+  const webOtpRef = React.useRef({ controlled: false, onValueChange, onValueComplete });
+  webOtpRef.current = {
+    controlled: controlledValue !== undefined,
+    onValueChange,
+    onValueComplete,
+  };
+
   React.useEffect(() => {
     if (
       !enableWebOTP ||
@@ -146,12 +156,13 @@ export const OTPField = React.forwardRef<HTMLDivElement, M3EOTPFieldProps>(
         const code = (cred as { code?: string } | null)?.code;
         if (!code) return;
         const trimmed = code.slice(0, length);
-        if (controlledValue === undefined) {
+        const latest = webOtpRef.current;
+        if (!latest.controlled) {
           setUncontrolledVal(trimmed);
         }
-        onValueChange?.(trimmed);
+        latest.onValueChange?.(trimmed);
         if (trimmed.length === length) {
-          onValueComplete?.(trimmed);
+          latest.onValueComplete?.(trimmed);
         }
       })
       .catch((err: unknown) => {
@@ -163,12 +174,13 @@ export const OTPField = React.forwardRef<HTMLDivElement, M3EOTPFieldProps>(
     return () => {
       ac.abort();
     };
-  }, [enableWebOTP, isDisabled, length, controlledValue, onValueChange, onValueComplete]);
+  }, [enableWebOTP, isDisabled, length]);
 
   const hasError = Boolean(invalid || errorMessage);
 
   return (
     <BaseField.Root
+      {...rest}
       ref={(node) => {
         wrapRef.current = node;
         assignRef(ref, node);
@@ -206,7 +218,7 @@ export const OTPField = React.forwardRef<HTMLDivElement, M3EOTPFieldProps>(
         validationType={validationType}
         mask={mask}
         disabled={isDisabled}
-        aria-describedby={helperText ? hintId : undefined}
+        aria-describedby={joinIds(ariaDescribedBy, helperText ? hintId : undefined)}
         onValueChange={(next) => {
           if (controlledValue === undefined) {
             setUncontrolledVal(next);
