@@ -62,43 +62,42 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
+      "default": "./dist/index.js"
     },
     "./styles.css": "./dist/styles.css",
     "./styles/base.css": "./dist/styles/base.css",
     "./tailwind.css": "./dist/tailwind.css",
     "./tokens": {
       "types": "./dist/tokens/index.d.ts",
-      "import": "./dist/tokens/index.js"
+      "default": "./dist/tokens/index.js"
     },
     "./tokens.json": "./dist/tokens.json",
     "./i18n": {
       "types": "./dist/i18n/index.d.ts",
-      "import": "./dist/i18n/index.js"
+      "default": "./dist/i18n/index.js"
     },
     "./i18n/*": {
       "types": "./dist/i18n/locales/*.d.ts",
-      "import": "./dist/i18n/locales/*.js"
+      "default": "./dist/i18n/locales/*.js"
     },
     "./config": {
       "types": "./dist/config.d.ts",
-      "import": "./dist/config.js"
+      "default": "./dist/config.js"
     },
     "./primitives": {
       "types": "./dist/primitives.d.ts",
-      "import": "./dist/primitives.js"
+      "default": "./dist/primitives.js"
     },
     "./cli": {
       "types": "./dist/cli/index.d.ts",
-      "import": "./dist/cli/index.js"
+      "default": "./dist/cli/index.js"
     },
     "./m3e.schema.json": "./m3e.schema.json",
     "./package.json": "./package.json",
-    "./components/_*": null,
     "./components/*/styles.css": "./dist/components/*/styles.css",
     "./components/*": {
       "types": "./dist/components/*/*.d.ts",
-      "import": "./dist/components/*/*.js"
+      "default": "./dist/components/*/*.js"
     }
   },
   "scripts": {
