@@ -48,3 +48,9 @@ jobs:
           npm init -y > /dev/null
           npm install --no-audit --no-fund react@18 react-dom@18 ./m3eui-*.tgz
           node ssr-smoke.mjs
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Run Playwright + axe E2E suite
+        run: pnpm test:e2e
