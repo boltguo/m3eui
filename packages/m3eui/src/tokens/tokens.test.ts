@@ -917,3 +917,20 @@ describe("m3eui/tokens — AOSP Compose Material 3 Expressive 1.5.0 Parity", () 
     expect(tokens.cssLightDarkVars["--m3e-color-brand-accent"]).toContain("light-dark(");
   });
 });
+
+describe("m3eui/tokens — Hex parsing & custom colors", () => {
+  it("reads 8-digit seeds as #RRGGBBAA and ignores alpha", () => {
+    expect(argbFromHex("#6750A4FF")).toBe(argbFromHex("#6750A4"));
+  });
+
+  it("skips custom colors whose names collide with built-in roles", () => {
+    const base = generateM3EThemeTokens({ seedHex: "#6750A4" });
+    const t = generateM3EThemeTokens({
+      seedHex: "#6750A4",
+      customColors: { primary: "#006C51", brand: "#006C51" },
+    });
+    expect(t.customColors?.primary).toBeUndefined();
+    expect(t.customColors?.brand).toBeDefined();
+    expect(t.cssLightDarkVars["--m3e-color-primary"]).toBe(base.cssLightDarkVars["--m3e-color-primary"]);
+  });
+});

@@ -346,6 +346,27 @@ describe("m3eui CLI — Declarative m3e.json & Theme Sync CLI Suite", () => {
     expect(schemaCheck?.detail).toContain("theme.customColors.accent.extraKey");
   });
 
+  it("rejects custom colors that collide with built-in roles, unknown message keys, and css.output overwriting the config", () => {
+    writeFileSync(
+      join(tempDir, "m3e.json"),
+      JSON.stringify({
+        theme: { customColors: { surface: "#006C51", brand: "#006C51" } },
+        i18n: { messages: { "dialog.clsoe": "x" } },
+      }),
+      "utf8",
+    );
+    const detail = runM3EDoctor(tempDir).checks.find((c) => c.name === "config-schema")?.detail;
+    expect(detail).toContain("theme.customColors.surface");
+    expect(detail).not.toContain("theme.customColors.brand");
+    expect(detail).toContain("i18n.messages.dialog.clsoe");
+
+    writeFileSync(join(tempDir, "m3e.json"), JSON.stringify({ css: { output: "m3e.json" } }), "utf8");
+    const errors: string[] = [];
+    expect(runM3ECli(["sync"], { cwd: tempDir, log: () => {}, error: (e) => errors.push(e) })).toBe(1);
+    expect(errors.join("\n")).toContain("conflicts with the config file");
+    expect(JSON.parse(readFileSync(join(tempDir, "m3e.json"), "utf8")).css.output).toBe("m3e.json");
+  });
+
   it("checks static-theme-css-sync with customColors/autoContrast and runs external project health checks", () => {
     runM3ECli(["init"], {
       cwd: tempDir,

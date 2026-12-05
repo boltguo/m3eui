@@ -373,6 +373,11 @@ export function generateM3EStaticThemeCss(config?: M3EConfigInput): string {
     lines.push(`    ${cssVar}: var(${cssVar}-dark, ${darkVal});`);
   }
   lines.push(`  }`);
+  lines.push(`  .m3e-scope[data-color-mode="light"] {`);
+  for (const [cssVar, lightVal] of fallbackPairs) {
+    lines.push(`    ${cssVar}: var(${cssVar}-light, ${lightVal});`);
+  }
+  lines.push(`  }`);
   lines.push(`}`, "");
 
   return lines.join("\n");
