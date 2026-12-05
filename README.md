@@ -14,7 +14,7 @@
 
 <p>English | <a href="./README.zh-CN.md">简体中文</a></p>
 
-<p><a href="https://m3eui.vercel.app"><strong>Docs &amp; Playground</strong></a></p>
+<p><a href="https://m3eui.aouos.com"><strong>Docs &amp; Playground</strong></a></p>
 
 </div>
 
@@ -67,10 +67,11 @@ export function App() {
 ### Next.js App Router
 
 ```tsx
-import "./styles/m3e-theme.css";
+// src/app/layout.tsx
+import "../styles/m3e-theme.css";
 import "m3eui/styles.css";
 import { M3EProvider, getM3EInitScript } from "m3eui";
-import m3eConfig from "../m3e.json";
+import m3eConfig from "../../m3e.json";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -148,7 +149,7 @@ Both `npx m3eui` and `npx m3e` are supported.
 | :--- | :--- |
 | `m3eui` | RSC-safe barrel for components, hooks, `M3EProvider`, `M3EPortal`, config, i18n, and tokens |
 | `m3eui/styles.css` | Component stylesheet (`--m3e-*` custom properties, `.m3e-type-*` typography utilities, and `light-dark()`) |
-| `m3eui/styles/base.css` | Shared base tokens, reset, typography utilities, and scrollbar layer CSS |
+| `m3eui/styles/base.css` | Shared base tokens, ripple, typography utilities, and scrollbar layer CSS |
 | `m3eui/tailwind.css` | Tailwind CSS v4 `@theme inline` token mapping |
 | `m3eui/tokens` | Pure RSC-safe 61-role HCT color synthesis, image seed extraction, custom harmonized colors, spring solver, corner topology, `parseShortcutKeys`, and 35 `MaterialShapes` (`getMaterialShape`) |
 | `m3eui/tokens.json` | Precomputed token and polygon JSON |
@@ -158,6 +159,13 @@ Both `npx m3eui` and `npx m3e` are supported.
 | `m3eui/cli` | Programmatic CLI API |
 | `m3eui/m3e.schema.json` | JSON Schema for `m3e.json` |
 | `m3eui/components/*` (`.../styles.css`) | Individual component modules and per-component layered stylesheets |
+
+Per-component stylesheets require `base.css`:
+
+```ts
+import "m3eui/styles/base.css";
+import "m3eui/components/Button/styles.css";
+```
 
 ## Components
 
