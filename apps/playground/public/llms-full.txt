@@ -2,8 +2,8 @@
 
 > Material 3 Expressive React component library built on @base-ui/react with HCT dynamic color, spring physics, and built-in i18n/RTL.
 
-- Docs & Playground: https://m3eui.vercel.app
-- Full AI reference: https://m3eui.vercel.app/llms-full.txt
+- Docs & Playground: https://m3eui.aouos.com
+- Full AI reference: https://m3eui.aouos.com/llms-full.txt
 - Repository: https://github.com/boltguo/m3eui
 - Sole runtime dependency: `@base-ui/react` (`react >= 18`, `react-dom >= 18`)
 
@@ -57,83 +57,83 @@ export function App() {
 
 ## Documentation
 
-- [Introduction & Architecture](https://m3eui.vercel.app/docs/introduction)
-- [Component Matrix & Provenance](https://m3eui.vercel.app/docs/component-matrix)
-- [Installation & Setup](https://m3eui.vercel.app/docs/installation)
-- [Dynamic Color & Theming](https://m3eui.vercel.app/docs/theming)
-- [Spring Physics & Shapes](https://m3eui.vercel.app/docs/motion-shapes)
-- [Styling & Cascade Layers](https://m3eui.vercel.app/docs/styling)
-- [Forms & Validation](https://m3eui.vercel.app/docs/forms-validation)
-- [Internationalization & RTL](https://m3eui.vercel.app/docs/i18n-rtl)
-- [Subpath Exports & Boundaries](https://m3eui.vercel.app/docs/exports-boundaries)
-- [CLI Toolchain](https://m3eui.vercel.app/docs/cli)
+- [Introduction & Architecture](https://m3eui.aouos.com/docs/introduction)
+- [Component Matrix & Provenance](https://m3eui.aouos.com/docs/component-matrix)
+- [Installation & Setup](https://m3eui.aouos.com/docs/installation)
+- [Dynamic Color & Theming](https://m3eui.aouos.com/docs/theming)
+- [Spring Physics & Shapes](https://m3eui.aouos.com/docs/motion-shapes)
+- [Styling & Cascade Layers](https://m3eui.aouos.com/docs/styling)
+- [Forms & Validation](https://m3eui.aouos.com/docs/forms-validation)
+- [Internationalization & RTL](https://m3eui.aouos.com/docs/i18n-rtl)
+- [Subpath Exports & Boundaries](https://m3eui.aouos.com/docs/exports-boundaries)
+- [CLI Toolchain](https://m3eui.aouos.com/docs/cli)
 
 ## Components (57)
 
-- [Accordion](https://m3eui.vercel.app/components/accordion)
-- [Alert](https://m3eui.vercel.app/components/alert)
-- [AlertDialog](https://m3eui.vercel.app/components/alert-dialog)
-- [Avatar](https://m3eui.vercel.app/components/avatar)
-- [Badge](https://m3eui.vercel.app/components/badge)
-- [Breadcrumb](https://m3eui.vercel.app/components/breadcrumb)
-- [Button](https://m3eui.vercel.app/components/button)
-- [ButtonGroup](https://m3eui.vercel.app/components/button-group)
-- [Card](https://m3eui.vercel.app/components/card)
-- [Carousel](https://m3eui.vercel.app/components/carousel)
-- [Checkbox](https://m3eui.vercel.app/components/checkbox)
-- [Chip](https://m3eui.vercel.app/components/chip)
-- [ColorPicker](https://m3eui.vercel.app/components/color-picker)
-- [Combobox](https://m3eui.vercel.app/components/combobox)
-- [CommandPalette](https://m3eui.vercel.app/components/command-palette)
-- [ContextMenu](https://m3eui.vercel.app/components/context-menu)
-- [DataTable](https://m3eui.vercel.app/components/data-table)
-- [DatePicker](https://m3eui.vercel.app/components/date-picker)
-- [Dialog](https://m3eui.vercel.app/components/dialog)
-- [Divider](https://m3eui.vercel.app/components/divider)
-- [DragHandle](https://m3eui.vercel.app/components/drag-handle)
-- [Empty](https://m3eui.vercel.app/components/empty)
-- [FAB](https://m3eui.vercel.app/components/fab)
-- [FABMenu](https://m3eui.vercel.app/components/fab-menu)
-- [FileUpload](https://m3eui.vercel.app/components/file-upload)
-- [FloatingToolbar](https://m3eui.vercel.app/components/floating-toolbar)
-- [Form](https://m3eui.vercel.app/components/form)
-- [IconButton](https://m3eui.vercel.app/components/icon-button)
-- [Kbd](https://m3eui.vercel.app/components/kbd)
-- [List](https://m3eui.vercel.app/components/list)
-- [LoadingIndicator](https://m3eui.vercel.app/components/loading-indicator)
-- [MaterialShape](https://m3eui.vercel.app/components/material-shape)
-- [Menu](https://m3eui.vercel.app/components/menu)
-- [Meter](https://m3eui.vercel.app/components/meter)
-- [NavigationBar](https://m3eui.vercel.app/components/navigation-bar)
-- [NavigationRail](https://m3eui.vercel.app/components/navigation-rail)
-- [NumberField](https://m3eui.vercel.app/components/number-field)
-- [OTPField](https://m3eui.vercel.app/components/otp-field)
-- [Pagination](https://m3eui.vercel.app/components/pagination)
-- [Popover](https://m3eui.vercel.app/components/popover)
-- [ProgressIndicator](https://m3eui.vercel.app/components/progress-indicator)
-- [RadioGroup](https://m3eui.vercel.app/components/radio-group)
-- [ScrollArea](https://m3eui.vercel.app/components/scroll-area)
-- [SearchBar](https://m3eui.vercel.app/components/search-bar)
-- [Select](https://m3eui.vercel.app/components/select)
-- [Sheet](https://m3eui.vercel.app/components/sheet)
-- [Skeleton](https://m3eui.vercel.app/components/skeleton)
-- [Slider](https://m3eui.vercel.app/components/slider)
-- [Snippet](https://m3eui.vercel.app/components/snippet)
-- [SplitButton](https://m3eui.vercel.app/components/split-button)
-- [Switch](https://m3eui.vercel.app/components/switch)
-- [Tabs](https://m3eui.vercel.app/components/tabs)
-- [TextField](https://m3eui.vercel.app/components/text-field)
-- [TimePicker](https://m3eui.vercel.app/components/time-picker)
-- [Toast](https://m3eui.vercel.app/components/toast)
-- [Tooltip](https://m3eui.vercel.app/components/tooltip)
-- [TopAppBar](https://m3eui.vercel.app/components/top-app-bar)
+- [Accordion](https://m3eui.aouos.com/components/accordion)
+- [Alert](https://m3eui.aouos.com/components/alert)
+- [AlertDialog](https://m3eui.aouos.com/components/alert-dialog)
+- [Avatar](https://m3eui.aouos.com/components/avatar)
+- [Badge](https://m3eui.aouos.com/components/badge)
+- [Breadcrumb](https://m3eui.aouos.com/components/breadcrumb)
+- [Button](https://m3eui.aouos.com/components/button)
+- [ButtonGroup](https://m3eui.aouos.com/components/button-group)
+- [Card](https://m3eui.aouos.com/components/card)
+- [Carousel](https://m3eui.aouos.com/components/carousel)
+- [Checkbox](https://m3eui.aouos.com/components/checkbox)
+- [Chip](https://m3eui.aouos.com/components/chip)
+- [ColorPicker](https://m3eui.aouos.com/components/color-picker)
+- [Combobox](https://m3eui.aouos.com/components/combobox)
+- [CommandPalette](https://m3eui.aouos.com/components/command-palette)
+- [ContextMenu](https://m3eui.aouos.com/components/context-menu)
+- [DataTable](https://m3eui.aouos.com/components/data-table)
+- [DatePicker](https://m3eui.aouos.com/components/date-picker)
+- [Dialog](https://m3eui.aouos.com/components/dialog)
+- [Divider](https://m3eui.aouos.com/components/divider)
+- [DragHandle](https://m3eui.aouos.com/components/drag-handle)
+- [Empty](https://m3eui.aouos.com/components/empty)
+- [FAB](https://m3eui.aouos.com/components/fab)
+- [FABMenu](https://m3eui.aouos.com/components/fab-menu)
+- [FileUpload](https://m3eui.aouos.com/components/file-upload)
+- [FloatingToolbar](https://m3eui.aouos.com/components/floating-toolbar)
+- [Form](https://m3eui.aouos.com/components/form)
+- [IconButton](https://m3eui.aouos.com/components/icon-button)
+- [Kbd](https://m3eui.aouos.com/components/kbd)
+- [List](https://m3eui.aouos.com/components/list)
+- [LoadingIndicator](https://m3eui.aouos.com/components/loading-indicator)
+- [MaterialShape](https://m3eui.aouos.com/components/material-shape)
+- [Menu](https://m3eui.aouos.com/components/menu)
+- [Meter](https://m3eui.aouos.com/components/meter)
+- [NavigationBar](https://m3eui.aouos.com/components/navigation-bar)
+- [NavigationRail](https://m3eui.aouos.com/components/navigation-rail)
+- [NumberField](https://m3eui.aouos.com/components/number-field)
+- [OTPField](https://m3eui.aouos.com/components/otp-field)
+- [Pagination](https://m3eui.aouos.com/components/pagination)
+- [Popover](https://m3eui.aouos.com/components/popover)
+- [ProgressIndicator](https://m3eui.aouos.com/components/progress-indicator)
+- [RadioGroup](https://m3eui.aouos.com/components/radio-group)
+- [ScrollArea](https://m3eui.aouos.com/components/scroll-area)
+- [SearchBar](https://m3eui.aouos.com/components/search-bar)
+- [Select](https://m3eui.aouos.com/components/select)
+- [Sheet](https://m3eui.aouos.com/components/sheet)
+- [Skeleton](https://m3eui.aouos.com/components/skeleton)
+- [Slider](https://m3eui.aouos.com/components/slider)
+- [Snippet](https://m3eui.aouos.com/components/snippet)
+- [SplitButton](https://m3eui.aouos.com/components/split-button)
+- [Switch](https://m3eui.aouos.com/components/switch)
+- [Tabs](https://m3eui.aouos.com/components/tabs)
+- [TextField](https://m3eui.aouos.com/components/text-field)
+- [TimePicker](https://m3eui.aouos.com/components/time-picker)
+- [Toast](https://m3eui.aouos.com/components/toast)
+- [Tooltip](https://m3eui.aouos.com/components/tooltip)
+- [TopAppBar](https://m3eui.aouos.com/components/top-app-bar)
 
 ## Blocks (4)
 
-- [Analytics Dashboard with Sidebar, Area Chart & Data Table](https://m3eui.vercel.app/blocks#dashboard-01)
-- [Split Brand Login with Passkey & 2FA OTP Step](https://m3eui.vercel.app/blocks#login-01)
-- [M3E AI Agent & Reasoning Studio](https://m3eui.vercel.app/blocks#ai-workspace-01)
-- [Resizable Split-Pane Workspace with DragHandle](https://m3eui.vercel.app/blocks#split-pane-01)
+- [Analytics Dashboard with Sidebar, Area Chart & Data Table](https://m3eui.aouos.com/blocks#dashboard-01)
+- [Split Brand Login with Passkey & 2FA OTP Step](https://m3eui.aouos.com/blocks#login-01)
+- [M3E AI Agent & Reasoning Studio](https://m3eui.aouos.com/blocks#ai-workspace-01)
+- [Resizable Split-Pane Workspace with DragHandle](https://m3eui.aouos.com/blocks#split-pane-01)
 
 ## `m3e.json` Theme Schema Properties
 
@@ -195,14 +195,14 @@ export function App() {
 - `M3ECheckboxGroupProps`: `children: React.ReactNode`, `value?: string[]`, `defaultValue?: string[]`, `allValues?: string[]`, `onValueChange?: (value: string[]) => void`, `disabled?: boolean`, `"aria-label"?: string`, `className?: string`, `style?: React.CSSProperties`
 ### Chip (`m3eui/components/Chip`)
 - Exports: `Chip`
-- `M3EChipLabelProps`: `children: React.ReactNode`, `tone?: ChipTone`, `variant?: ChipVariant`, `size?: ChipSize`, `elevated?: boolean`, `dot?: boolean`, `icon?: React.ReactNode`, `onClick?: React.MouseEventHandler<HTMLElement>`, `onRemove?: () => void`, `removeLabel?: string`, `disabled?: boolean`, `className?: string`, `style?: React.CSSProperties`
-- `M3EChipAssistProps`: `children: React.ReactNode`, `onClick: React.MouseEventHandler<HTMLElement>`, `icon?: React.ReactNode`, `elevated?: boolean`, `disabled?: boolean`, `className?: string`, `style?: React.CSSProperties`
-- `M3EChipFilterProps`: `children: React.ReactNode`, `selected?: boolean`, `defaultSelected?: boolean`, `onSelectedChange?: (selected: boolean) => void`, `icon?: React.ReactNode`, `elevated?: boolean`, `disabled?: boolean`, `className?: string`, `style?: React.CSSProperties`
-- `M3EChipInputProps`: `children: React.ReactNode`, `onRemove: () => void`, `avatar?: React.ReactNode`, `selected?: boolean`, `onClick?: React.MouseEventHandler<HTMLElement>`, `removeLabel?: string`, `disabled?: boolean`, `className?: string`, `style?: React.CSSProperties`
+- `M3EChipLabelProps extends ChipDOMProps`: `children: React.ReactNode`, `tone?: ChipTone`, `variant?: ChipVariant`, `size?: ChipSize`, `elevated?: boolean`, `dot?: boolean`, `icon?: React.ReactNode`, `onClick?: React.MouseEventHandler<HTMLElement>`, `onRemove?: () => void`, `removeLabel?: string`, `disabled?: boolean`, `className?: string`, `style?: React.CSSProperties`
+- `M3EChipAssistProps extends ChipDOMProps`: `children: React.ReactNode`, `onClick: React.MouseEventHandler<HTMLElement>`, `icon?: React.ReactNode`, `elevated?: boolean`, `disabled?: boolean`, `className?: string`, `style?: React.CSSProperties`
+- `M3EChipFilterProps extends ChipDOMProps`: `children: React.ReactNode`, `selected?: boolean`, `defaultSelected?: boolean`, `onSelectedChange?: (selected: boolean) => void`, `icon?: React.ReactNode`, `elevated?: boolean`, `disabled?: boolean`, `className?: string`, `style?: React.CSSProperties`
+- `M3EChipInputProps extends ChipDOMProps`: `children: React.ReactNode`, `onRemove: () => void`, `avatar?: React.ReactNode`, `selected?: boolean`, `onClick?: React.MouseEventHandler<HTMLElement>`, `removeLabel?: string`, `disabled?: boolean`, `className?: string`, `style?: React.CSSProperties`
 ### ColorPicker (`m3eui/components/ColorPicker`)
 - Exports: `ColorSwatch`, `ColorPicker`, `ColorPickerField`
-- `M3EColorSwatchProps`: `colors?: readonly string[]`, `value?: string`, `onValueChange?: (hex: string) => void`, `disabled?: boolean`, `"aria-label"?: string`, `className?: string`, `style?: React.CSSProperties`
-- `M3EColorPickerProps`: `value?: string`, `defaultValue?: string`, `onValueChange?: (hex: string) => void`, `onValueCommitted?: (hex: string) => void`, `swatches?: readonly string[]`, `showTonalRamp?: boolean`, `disabled?: boolean`, `"aria-label"?: string`, `className?: string`, `style?: React.CSSProperties`
+- `M3EColorSwatchProps extends ColorRootAttributes`: `colors?: readonly string[]`, `value?: string`, `onValueChange?: (hex: string) => void`, `disabled?: boolean`, `"aria-label"?: string`, `className?: string`, `style?: React.CSSProperties`
+- `M3EColorPickerProps extends ColorRootAttributes`: `value?: string`, `defaultValue?: string`, `onValueChange?: (hex: string) => void`, `onValueCommitted?: (hex: string) => void`, `swatches?: readonly string[]`, `showTonalRamp?: boolean`, `disabled?: boolean`, `"aria-label"?: string`, `className?: string`, `style?: React.CSSProperties`
 - `M3EColorPickerFieldProps`: `id?: string`, `name?: string`, `label?: React.ReactNode`, `labelPosition?: "floating" | "outside"`, `description?: React.ReactNode`, `errorMessage?: React.ReactNode`, `invalid?: boolean`, `required?: boolean`, `value?: string`, `defaultValue?: string`, `onValueChange?: (hex: string) => void`, `onValueCommitted?: (hex: string) => void`, `swatches?: readonly string[]`, `showTonalRamp?: boolean`, `disabled?: boolean`, `readOnly?: boolean`, `className?: string`, `style?: React.CSSProperties`
 ### Combobox (`m3eui/components/Combobox`)
 - Exports: `Combobox`
@@ -216,8 +216,8 @@ export function App() {
 - `M3EDataTableProps<Row>`: `caption: React.ReactNode`, `hideCaption?: boolean`, `columns: readonly M3EDataTableColumn<Row>[]`, `rows: readonly Row[]`, `getRowKey: (row: Row, index: number) => string`, `sort?: M3EDataTableSortState | null`, `defaultSort?: M3EDataTableSortState | null`, `onSortChange?: (next: M3EDataTableSortState | null) => void`, `clearableSort?: boolean`, `manualSort?: boolean`, `onRowClick?: (row: Row, index: number) => void`, `selectable?: boolean`, `selectedRowKeys?: readonly string[]`, `defaultSelectedRowKeys?: readonly string[]`, `onSelectedRowKeysChange?: (keys: string[]) => void`, `renderExpandedRow?: (row: Row, index: number) => React.ReactNode`, `expandedRowKeys?: readonly string[]`, `defaultExpandedRowKeys?: readonly string[]`, `onExpandedRowKeysChange?: (keys: string[]) => void`, `density?: "comfortable" | "compact"`, `stickyHeader?: boolean`, `loading?: boolean`, `loadingRows?: number`, `toolbar?: React.ReactNode`, `footer?: React.ReactNode`, `emptyMessage?: React.ReactNode`, `className?: string`, `style?: React.CSSProperties`
 ### DatePicker (`m3eui/components/DatePicker`)
 - Exports: `DatePicker`, `DatePickerField`
-- `M3EDatePickerSingleProps`: `mode?: "single"`, `value?: PlainDateString`, `defaultValue?: PlainDateString`, `onValueChange?: (value: string) => void`, `minDate?: PlainDateString`, `maxDate?: PlainDateString`, `isDateDisabled?: (iso: PlainDateString) => boolean`, `firstDayOfWeek?: number`, `title?: React.ReactNode`, `className?: string`, `style?: React.CSSProperties`
-- `M3EDatePickerRangeProps`: `mode: "range"`, `value?: PlainDateRange`, `defaultValue?: PlainDateRange`, `onValueChange?: (range: PlainDateRange) => void`, `minDate?: PlainDateString`, `maxDate?: PlainDateString`, `isDateDisabled?: (iso: PlainDateString) => boolean`, `firstDayOfWeek?: number`, `title?: React.ReactNode`, `className?: string`, `style?: React.CSSProperties`
+- `M3EDatePickerSingleProps extends CalendarRootAttributes`: `mode?: "single"`, `value?: PlainDateString`, `defaultValue?: PlainDateString`, `onValueChange?: (value: string) => void`, `minDate?: PlainDateString`, `maxDate?: PlainDateString`, `isDateDisabled?: (iso: PlainDateString) => boolean`, `firstDayOfWeek?: number`, `title?: React.ReactNode`, `className?: string`, `style?: React.CSSProperties`
+- `M3EDatePickerRangeProps extends CalendarRootAttributes`: `mode: "range"`, `value?: PlainDateRange`, `defaultValue?: PlainDateRange`, `onValueChange?: (range: PlainDateRange) => void`, `minDate?: PlainDateString`, `maxDate?: PlainDateString`, `isDateDisabled?: (iso: PlainDateString) => boolean`, `firstDayOfWeek?: number`, `title?: React.ReactNode`, `className?: string`, `style?: React.CSSProperties`
 - `M3EDatePickerFieldSingleProps extends DatePickerFieldBaseProps`: `mode?: "single"`, `value?: PlainDateString`, `defaultValue?: PlainDateString`, `onValueChange?: (value: string) => void`
 - `M3EDatePickerFieldRangeProps extends DatePickerFieldBaseProps`: `mode: "range"`, `value?: PlainDateRange`, `defaultValue?: PlainDateRange`, `onValueChange?: (range: PlainDateRange) => void`
 ### Dialog (`m3eui/components/Dialog`)
@@ -240,8 +240,8 @@ export function App() {
 - `M3EFABMenuProps`: `items: readonly FABMenuItemSpec[]`, `size?: ToggleFabSize`, `open?: boolean`, `defaultOpen?: boolean`, `onOpenChange?: (open: boolean) => void`, `icon?: React.ReactNode`, `triggerLabel?: string`, `className?: string`, `style?: React.CSSProperties`
 ### FileUpload (`m3eui/components/FileUpload`)
 - Exports: `FileUploadDropzone`, `FileUpload`
-- `M3EFileUploadDropzoneProps`: `accept?: string`, `multiple?: boolean`, `disabled?: boolean`, `label?: React.ReactNode`, `hint?: React.ReactNode`, `filterOnDrop?: boolean`, `onFilesAccepted: (files: File[]) => void`, `className?: string`, `style?: React.CSSProperties`
-- `M3EFileUploadProps`: `value?: readonly M3EUploadFileItem[]`, `defaultValue?: readonly M3EUploadFileItem[]`, `onValueChange?: (items: M3EUploadFileItem[]) => void`, `onFilesRejected?: (errors: string[]) => void`, `accept?: string`, `multiple?: boolean`, `maxFiles?: number`, `maxSize?: number`, `disabled?: boolean`, `label?: React.ReactNode`, `hint?: React.ReactNode`, `className?: string`, `style?: React.CSSProperties`
+- `M3EFileUploadDropzoneProps extends FileUploadRootAttributes`: `accept?: string`, `multiple?: boolean`, `disabled?: boolean`, `label?: React.ReactNode`, `hint?: React.ReactNode`, `filterOnDrop?: boolean`, `onFilesAccepted: (files: File[]) => void`, `className?: string`, `style?: React.CSSProperties`
+- `M3EFileUploadProps extends FileUploadRootAttributes`: `value?: readonly M3EUploadFileItem[]`, `defaultValue?: readonly M3EUploadFileItem[]`, `onValueChange?: (items: M3EUploadFileItem[]) => void`, `onFilesRejected?: (errors: string[]) => void`, `accept?: string`, `multiple?: boolean`, `maxFiles?: number`, `maxSize?: number`, `disabled?: boolean`, `label?: React.ReactNode`, `hint?: React.ReactNode`, `className?: string`, `style?: React.CSSProperties`
 ### FloatingToolbar (`m3eui/components/FloatingToolbar`)
 - Exports: `FloatingToolbar`
 - `M3EFloatingToolbarProps`: `items: readonly FloatingToolbarItemSpec[]`, `"aria-label"?: string`, `orientation?: "horizontal" | "vertical"`, `theme?: FloatingToolbarTheme`, `expanded?: boolean`, `defaultExpanded?: boolean`, `onExpandedChange?: (expanded: boolean) => void`, `collapsed?: boolean`, `defaultCollapsed?: boolean`, `onCollapsedChange?: (collapsed: boolean) => void`, `scrollCollapse?: boolean`, `scrollTarget?: React.RefObject<HTMLElement | null>`, `fab?: FloatingToolbarFabSpec`, `companionFab?: React.ReactNode`, `className?: string`, `style?: React.CSSProperties`
@@ -338,8 +338,8 @@ export function App() {
 - `M3ETabsPanelProps<Value extends string`: `value: Value`, `children: React.ReactNode`, `keepMounted?: boolean`, `className?: string`, `style?: React.CSSProperties`
 ### TextField (`m3eui/components/TextField`)
 - Exports: `TextField`
-- `M3ETextFieldSingleLineProps extends TextFieldBaseProps`: `multiline?: false`, `type?: "text" | "email" | "password" | "search" | "tel" | "url"`, `autoComplete?: string`, `inputMode?: React.HTMLAttributes<HTMLInputElement>["inputMode"]`, `enterKeyHint?: React.HTMLAttributes<HTMLInputElement>["enterKeyHint"]`, `pattern?: string`, `minLength?: number`, `clearable?: boolean`, `prefixText?: React.ReactNode`, `suffixText?: React.ReactNode`, `leadingIcon?: React.ReactNode`, `trailingIcon?: React.ReactNode`
-- `M3ETextFieldMultilineProps extends TextFieldBaseProps`: `multiline: true`, `rows?: number`
+- `M3ETextFieldSingleLineProps`: `multiline?: false`, `type?: "text" | "email" | "password" | "search" | "tel" | "url"`, `autoComplete?: string`, `inputMode?: React.HTMLAttributes<HTMLInputElement>["inputMode"]`, `enterKeyHint?: React.HTMLAttributes<HTMLInputElement>["enterKeyHint"]`, `pattern?: string`, `minLength?: number`, `clearable?: boolean`, `prefixText?: React.ReactNode`, `suffixText?: React.ReactNode`, `leadingIcon?: React.ReactNode`, `trailingIcon?: React.ReactNode`
+- `M3ETextFieldMultilineProps`: `multiline: true`, `rows?: number`
 ### TimePicker (`m3eui/components/TimePicker`)
 - Exports: `TimePicker`, `TimePickerField`
 - `M3ETimePickerProps`: `value?: PlainTimeString`, `defaultValue?: PlainTimeString`, `onValueChange?: (value: string) => void`, `use24Hour?: boolean`, `inputMode?: "dial" | "keyboard"`, `defaultInputMode?: "dial" | "keyboard"`, `onInputModeChange?: (mode: "dial" | "keyboard") => void`, `hideModeToggle?: boolean`, `variant?: "standard" | "vibrant"`, `title?: React.ReactNode`, `titleId?: string`, `className?: string`, `style?: React.CSSProperties`

@@ -14,7 +14,7 @@
 
 <p>English | <a href="https://github.com/boltguo/m3eui/blob/main/README.zh-CN.md">简体中文</a></p>
 
-<p><a href="https://m3eui.vercel.app"><strong>Docs &amp; Playground</strong></a></p>
+<p><a href="https://m3eui.aouos.com"><strong>Docs &amp; Playground</strong></a></p>
 
 </div>
 
@@ -67,10 +67,11 @@ export function App() {
 ### Next.js App Router
 
 ```tsx
-import "./styles/m3e-theme.css";
+// src/app/layout.tsx
+import "../styles/m3e-theme.css";
 import "m3eui/styles.css";
 import { M3EProvider, getM3EInitScript } from "m3eui";
-import m3eConfig from "../m3e.json";
+import m3eConfig from "../../m3e.json";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -105,6 +106,32 @@ export function DynamicApp({ children }: { children: React.ReactNode }) {
 }
 ```
 
+## Configuration (`m3e.json`)
+
+```json
+{
+  "$schema": "https://unpkg.com/m3eui/m3e.schema.json",
+  "style": "expressive",
+  "theme": {
+    "seed": "#6750A4",
+    "schemeVariant": "expressive",
+    "platform": "phone",
+    "colorMode": "system",
+    "contrastLevel": 0,
+    "motionScheme": "expressive"
+  },
+  "i18n": {
+    "locale": "en-US",
+    "direction": "auto"
+  },
+  "css": {
+    "output": "src/styles/m3e-theme.css"
+  }
+}
+```
+
+Optional `theme.autoContrast` elevates contrast to `0.5` when `prefers-contrast: more` is active, and `theme.customColors` emits harmonized `--m3e-color-<name>` roles.
+
 ## CLI
 
 Both `npx m3eui` and `npx m3e` are supported.
@@ -122,7 +149,7 @@ Both `npx m3eui` and `npx m3e` are supported.
 | :--- | :--- |
 | `m3eui` | RSC-safe barrel for components, hooks, `M3EProvider`, `M3EPortal`, config, i18n, and tokens |
 | `m3eui/styles.css` | Component stylesheet (`--m3e-*` custom properties, `.m3e-type-*` typography utilities, and `light-dark()`) |
-| `m3eui/styles/base.css` | Shared base tokens, reset, typography utilities, and scrollbar layer CSS |
+| `m3eui/styles/base.css` | Shared base tokens, ripple, typography utilities, and scrollbar layer CSS |
 | `m3eui/tailwind.css` | Tailwind CSS v4 `@theme inline` token mapping |
 | `m3eui/tokens` | Pure RSC-safe 61-role HCT color synthesis, image seed extraction, custom harmonized colors, spring solver, corner topology, `parseShortcutKeys`, and 35 `MaterialShapes` (`getMaterialShape`) |
 | `m3eui/tokens.json` | Precomputed token and polygon JSON |
@@ -132,6 +159,13 @@ Both `npx m3eui` and `npx m3e` are supported.
 | `m3eui/cli` | Programmatic CLI API |
 | `m3eui/m3e.schema.json` | JSON Schema for `m3e.json` |
 | `m3eui/components/*` (`.../styles.css`) | Individual component modules and per-component layered stylesheets |
+
+Per-component stylesheets require `base.css`:
+
+```ts
+import "m3eui/styles/base.css";
+import "m3eui/components/Button/styles.css";
+```
 
 ## Components
 
@@ -147,7 +181,7 @@ Both `npx m3eui` and `npx m3e` are supported.
 
 ## Repository
 
-Interactive showcase: [m3eui.vercel.app](https://m3eui.vercel.app). Source code and issue tracker: [github.com/boltguo/m3eui](https://github.com/boltguo/m3eui).
+Interactive showcase: [m3eui.aouos.com](https://m3eui.aouos.com). Source code and issue tracker: [github.com/boltguo/m3eui](https://github.com/boltguo/m3eui).
 
 ## Acknowledgments
 
