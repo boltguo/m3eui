@@ -8,6 +8,15 @@ import { Button } from "./Button.js";
 describe("Button", () => {
   const dom = setupDomTest();
 
+  it("runs the callback ref cleanup exactly once when a button unmounts", () => {
+    const cleanup = vi.fn();
+    const ref = vi.fn((node: HTMLElement | null) => node ? cleanup : undefined);
+    act(() => dom.root.render(<PausedWrapper><Button ref={ref}>Save</Button></PausedWrapper>));
+    act(() => dom.root.render(null));
+    expect(ref).toHaveBeenCalledTimes(1);
+    expect(cleanup).toHaveBeenCalledTimes(1);
+  });
+
   it("forwards ref to the underlying button element", () => {
     const btnRef = React.createRef<HTMLElement>();
     act(() => {

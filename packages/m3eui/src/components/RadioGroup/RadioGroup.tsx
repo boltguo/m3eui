@@ -9,7 +9,7 @@ import {
 } from "../../tokens/topology.js";
 import { usePressHoldState } from "../../hooks/useM3ESpring.js";
 import { FieldsetDisabledContext, useFieldsetDisabled } from "../../internal/fieldOutline.js";
-import { FormFieldScope, joinIds } from "../../internal/formField.js";
+import { FormFieldScope, joinIds, useFormReset } from "../../internal/formField.js";
 import { mergeInteractionHandlers, useM3ERipple } from "../../internal/ripple.js";
 
 export interface M3ERadioGroupProps<Value extends string = string>
@@ -61,10 +61,15 @@ function RadioGroupInner<Value extends string = string>(
   ref: React.ForwardedRef<HTMLDivElement>,
 ): React.JSX.Element {
   const isDisabled = useFieldsetDisabled(disabled);
+  const inputRef = React.useRef<HTMLInputElement | null>(null);
+  const [resetKey, setResetKey] = React.useState(0);
+  useFormReset(inputRef, () => setResetKey((key) => key + 1), value === undefined);
   return (
     <FieldsetDisabledContext.Provider value={isDisabled}>
       <FormFieldScope name={name} disabled={isDisabled}>
       <BaseRadioGroup
+        key={resetKey}
+        inputRef={inputRef}
         {...rest}
         ref={ref}
         value={value}

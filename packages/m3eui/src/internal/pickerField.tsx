@@ -29,20 +29,19 @@ export function FieldRoot({
   );
 }
 
-export function FieldTrigger({
-  modal,
-  ...props
-}: React.ComponentProps<typeof BasePopover.Trigger> & {
-  readonly modal: boolean;
-}): React.JSX.Element {
+export const FieldTrigger = React.forwardRef<
+  HTMLButtonElement,
+  React.ComponentPropsWithoutRef<typeof BasePopover.Trigger> & { readonly modal: boolean }
+>(function FieldTrigger({ modal, ...props }, ref) {
   return modal ? (
     <BaseDialog.Trigger
       {...(props as React.ComponentProps<typeof BaseDialog.Trigger>)}
+      ref={ref}
     />
   ) : (
-    <BasePopover.Trigger {...props} />
+    <BasePopover.Trigger {...props} ref={ref} />
   );
-}
+});
 
 export interface PickerFieldRenderState {
   readonly isFieldInvalid: boolean;

@@ -34,6 +34,7 @@ describe("Checkbox & CheckboxGroup", () => {
     expect(cb.getAttribute("aria-checked")).toBe("false");
     await act(async () => {
       form.reset();
+      await new Promise((resolve) => setTimeout(resolve, 0));
     });
     expect(form.querySelector('[role="checkbox"]')!.getAttribute("aria-checked")).toBe("true");
   });
@@ -54,14 +55,16 @@ describe("Checkbox & CheckboxGroup", () => {
     const paths = dom.container.querySelectorAll<SVGPathElement>(
       ".m3e-checkbox__indicator path",
     );
-    expect(paths.length).toBe(3);
-
-    expect(paths[0]!.getAttribute("stroke-dashoffset")).toBe("1.000");
-    expect(paths[0]!.style.opacity).toBe("0");
+    expect(paths).toHaveLength(2);
+    expect(paths[0]!.getAttribute("stroke-dashoffset")).toBe("0.000");
+    expect(paths[0]!.getAttribute("d")).toBe("M 4.50 12.50 L 9.50 17.50 L 19.50 6.50");
     expect(paths[1]!.getAttribute("stroke-dashoffset")).toBe("0.000");
-    expect(paths[1]!.getAttribute("d")).toBe("M 4.50 12.50 L 9.50 17.50 L 19.50 6.50");
-    expect(paths[2]!.getAttribute("stroke-dashoffset")).toBe("0.000");
-    expect(paths[2]!.getAttribute("d")).toBe("M 5.00 12.00 L 12.00 12.00 L 19.00 12.00");
+    expect(paths[1]!.getAttribute("d")).toBe("M 5.00 12.00 L 12.00 12.00 L 19.00 12.00");
+
+    const unchecked = dom.container.querySelector<HTMLElement>('[aria-label="Unchecked"]')!;
+    expect(unchecked.querySelector("path")).toBeNull();
+    act(() => unchecked.click());
+    expect(unchecked.querySelector("path")?.getAttribute("stroke-dashoffset")).toBe("0.000");
 
     act(() => {
       dom.root.render(

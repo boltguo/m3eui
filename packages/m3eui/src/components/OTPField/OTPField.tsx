@@ -10,7 +10,7 @@ import {
 } from "../../tokens/topology.js";
 import { useM3ERuntime } from "../../context/M3EContext.js";
 import { useM3ECornerSpringRef } from "../../hooks/useM3ESpring.js";
-import { assignRef } from "../../internal/assignRef.js";
+import { useMergedRef } from "../../internal/useMergedRef.js";
 import { FieldErrorIconSvg, useFieldsetDisabled } from "../../internal/fieldOutline.js";
 
 export interface M3EOTPFieldProps
@@ -114,6 +114,7 @@ export const OTPField = React.forwardRef<HTMLDivElement, M3EOTPFieldProps>(
   const firstInputId = id ?? generatedId;
   const hintId = React.useId();
   const wrapRef = React.useRef<HTMLDivElement | null>(null);
+  const mergedWrapRef = useMergedRef(wrapRef, ref);
   const defaultValRef = React.useRef(defaultValue ?? "");
   defaultValRef.current = defaultValue ?? "";
 
@@ -181,10 +182,7 @@ export const OTPField = React.forwardRef<HTMLDivElement, M3EOTPFieldProps>(
   return (
     <BaseField.Root
       {...rest}
-      ref={(node) => {
-        wrapRef.current = node;
-        assignRef(ref, node);
-      }}
+      ref={mergedWrapRef}
       name={name}
       disabled={isDisabled || undefined}
       invalid={hasError || undefined}

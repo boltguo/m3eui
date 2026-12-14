@@ -40,6 +40,7 @@ describe("Switch", () => {
     expect(sw.getAttribute("aria-checked")).toBe("false");
     await act(async () => {
       form.reset();
+      await new Promise((resolve) => setTimeout(resolve, 0));
     });
     expect(form.querySelector('[role="switch"]')!.getAttribute("aria-checked")).toBe("true");
 

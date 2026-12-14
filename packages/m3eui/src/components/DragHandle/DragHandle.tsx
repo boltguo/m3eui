@@ -7,7 +7,7 @@ import {
 } from "../../tokens/topology.js";
 import { useM3ERuntime } from "../../context/M3EContext.js";
 import { useM3EScalarSpringEffect } from "../../hooks/useM3ESpring.js";
-import { assignRef } from "../../internal/assignRef.js";
+import { useMergedRef } from "../../internal/useMergedRef.js";
 
 export interface M3EDragHandleProps
   extends Omit<
@@ -57,6 +57,7 @@ export const DragHandle = React.forwardRef<HTMLDivElement, M3EDragHandleProps>(
       onPointerMove,
       onPointerUp,
       onPointerCancel,
+      onLostPointerCapture,
       onBlur,
       ...restProps
     },
@@ -87,13 +88,7 @@ export const DragHandle = React.forwardRef<HTMLDivElement, M3EDragHandleProps>(
     );
 
     const rootRef = React.useRef<HTMLDivElement | null>(null);
-    const setMergedRef = React.useCallback(
-      (node: HTMLDivElement | null) => {
-        rootRef.current = node;
-        assignRef(forwardedRef, node);
-      },
-      [forwardedRef],
-    );
+    const setMergedRef = useMergedRef(rootRef, forwardedRef);
 
     const [isDragging, setIsDragging] = React.useState(false);
     const [isPressed, setIsPressed] = React.useState(false);
@@ -203,7 +198,7 @@ export const DragHandle = React.forwardRef<HTMLDivElement, M3EDragHandleProps>(
         }}
         onPointerDown={(e) => {
           onPointerDown?.(e);
-          if (disabled || e.button !== 0) return;
+          if (disabled || e.defaultPrevented || e.button !== 0) return;
           const host =
             containerRef?.current ?? rootRef.current?.parentElement ?? null;
           const rect = host?.getBoundingClientRect();
@@ -231,6 +226,7 @@ export const DragHandle = React.forwardRef<HTMLDivElement, M3EDragHandleProps>(
           const session = dragSessionRef.current;
           if (
             disabled ||
+            e.defaultPrevented ||
             !session.active ||
             session.pointerId !== e.pointerId
           ) {
@@ -267,6 +263,7 @@ export const DragHandle = React.forwardRef<HTMLDivElement, M3EDragHandleProps>(
           }
         }}
         onLostPointerCapture={(e) => {
+          onLostPointerCapture?.(e);
           if (dragSessionRef.current.pointerId === e.pointerId) {
             endDragSession(e.currentTarget, e.pointerId);
           }

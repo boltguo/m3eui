@@ -121,6 +121,15 @@ test.describe("m3eui real-browser E2E & accessibility", () => {
     "/components/dialog",
     "/components/tabs",
     "/components/data-table",
+    "/components/alert-dialog",
+    "/components/chip",
+    "/components/context-menu",
+    "/components/list",
+    "/components/menu",
+    "/components/navigation-bar",
+    "/components/slider",
+    "/components/time-picker",
+    "/components/top-app-bar",
     "/blocks",
   ]) {
     test(`axe-core WCAG 2.1 AA audit has zero critical/serious violations on ${route}`, async ({

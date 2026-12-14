@@ -14,7 +14,7 @@ import { useM3EPortalContainer } from "../../context/M3EPortal.js";
 import { useDropdownItemState } from "../../internal/dropdownItem.js";
 import { useIsoLayoutEffect } from "../../internal/useIsoLayoutEffect.js";
 import { ClockIcon, CloseIcon } from "../../internal/icons.js";
-import { assignRef } from "../../internal/assignRef.js";
+import { useMergedRef } from "../../internal/useMergedRef.js";
 import { useAdaptivePositionMethod } from "../../internal/positionMethod.js";
 import { useM3ERipple } from "../../internal/ripple.js";
 
@@ -247,13 +247,7 @@ export const SearchBar = React.forwardRef<HTMLFormElement, M3ESearchBarProps>(
     const barRef = React.useRef<HTMLDivElement | null>(null);
     const positionMethod = useAdaptivePositionMethod(barRef, popupOpen);
 
-    const setMergedFormRef = React.useCallback(
-      (node: HTMLFormElement | null) => {
-        formRef.current = node;
-        assignRef(forwardedRef, node);
-      },
-      [forwardedRef],
-    );
+    const setMergedFormRef = useMergedRef(formRef, forwardedRef);
 
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
       e.preventDefault();
@@ -262,7 +256,7 @@ export const SearchBar = React.forwardRef<HTMLFormElement, M3ESearchBarProps>(
 
     const handleInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
       if (e.key === "Enter") {
-        if (e.nativeEvent.isComposing || e.keyCode === 229) {
+        if (e.defaultPrevented || e.nativeEvent.isComposing || e.keyCode === 229) {
           return;
         }
         if (

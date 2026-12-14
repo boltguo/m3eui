@@ -8,6 +8,21 @@ import { Carousel } from "./Carousel.js";
 describe("Carousel", () => {
   const dom = setupDomTest();
 
+  it("does not start a drag when the mouse reenters with no buttons down", () => {
+    act(() => dom.root.render(
+      <PausedWrapper>
+        <Carousel items={[{ id: "a", title: "A" }, { id: "b", title: "B" }]} />
+      </PausedWrapper>,
+    ));
+    const track = dom.container.querySelector(".m3e-carousel__track")!;
+    const init = { pointerId: 1, bubbles: true };
+    act(() => {
+      track.dispatchEvent(new PointerEvent("pointerdown", { ...init, buttons: 1, clientX: 150 }));
+      track.dispatchEvent(new PointerEvent("pointermove", { ...init, buttons: 0, clientX: 20 }));
+    });
+    expect(track.hasAttribute("data-dragging")).toBe(false);
+  });
+
   it("reverses ArrowLeft/ArrowRight navigation in RTL and localizes slide announcements & chevron mirroring", () => {
     const slides = Array.from({ length: 8 }, (_, i) => ({
       id: `s${i + 1}`,
@@ -101,6 +116,7 @@ describe("Carousel", () => {
       );
       track.dispatchEvent(
         new PointerEvent("pointermove", {
+          buttons: 1,
           bubbles: true,
           pointerId: 1,
           clientX: 120,

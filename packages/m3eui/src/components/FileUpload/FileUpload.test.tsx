@@ -1,11 +1,25 @@
 import { act } from "react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { PausedWrapper, setupDomTest } from "../../__tests__/domHarness.js";
 import { M3EProvider } from "../../context/M3EProvider.js";
 import { FileUpload, FileUploadDropzone } from "./FileUpload.js";
 
 describe("FileUpload", () => {
   const dom = setupDomTest();
+
+  it("reports one click when the dropzone opens its file input", () => {
+    const click = vi.fn();
+    act(() => dom.root.render(
+      <PausedWrapper>
+        <FileUploadDropzone onClick={click} onFilesAccepted={() => {}} />
+      </PausedWrapper>,
+    ));
+    const input = dom.container.querySelector("input")!;
+    const open = vi.spyOn(input, "click");
+    act(() => dom.container.querySelector<HTMLElement>(".m3e-dropzone")!.click());
+    expect(open).toHaveBeenCalledTimes(1);
+    expect(click).toHaveBeenCalledTimes(1);
+  });
 
   it("renders file list and supports removing items", () => {
     let uploadItems = [

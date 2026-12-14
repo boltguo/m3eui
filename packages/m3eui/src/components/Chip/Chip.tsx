@@ -9,7 +9,7 @@ import {
 } from "../../tokens/topology.js";
 import { useM3EI18n } from "../../context/M3EContext.js";
 import { useM3EScalarSpringEffect, usePressHoldState } from "../../hooks/useM3ESpring.js";
-import { assignRef } from "../../internal/assignRef.js";
+import { useMergedRef } from "../../internal/useMergedRef.js";
 import { CheckIcon, CloseIcon } from "../../internal/icons.js";
 import { mergeInteractionHandlers, useM3ERipple } from "../../internal/ripple.js";
 
@@ -159,13 +159,7 @@ function LabelChip(
   );
   const restRadius = size === "sm" ? 11 : 13;
   const chipRef = React.useRef<HTMLElement | null>(null);
-  const mergeChipRef = React.useCallback(
-    (node: HTMLElement | null) => {
-      chipRef.current = node;
-      assignRef(forwardedRef, node);
-    },
-    [forwardedRef],
-  );
+  const mergeChipRef = useMergedRef(chipRef, forwardedRef);
   const [initRadius] = React.useState(restRadius);
   useM3EScalarSpringEffect(
     hasAction && isPressed ? 6 : restRadius,

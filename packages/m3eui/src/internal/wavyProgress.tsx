@@ -15,7 +15,7 @@ import {
 } from "../tokens/wavy.js";
 import { useM3ERuntime } from "../context/M3EContext.js";
 import { useOffscreen } from "./useOffscreen.js";
-import { assignRef } from "./assignRef.js";
+import { useMergedRef } from "./useMergedRef.js";
 
 const MAX_LINEAR_TRACK_SEGMENTS = 3;
 const MAX_LINEAR_ACTIVE_SEGMENTS = 2;
@@ -66,6 +66,7 @@ export const LinearWavyProgressIndicator = React.forwardRef<
   const isIndeterminate = value === null || value === undefined;
 
   const containerRef = React.useRef<HTMLDivElement | null>(null);
+  const mergedContainerRef = useMergedRef(containerRef, ref);
   const offscreen = useOffscreen(containerRef);
   const isPaused = (pausedProp ?? contextPaused) || offscreen;
   const trackPathRefs = React.useRef<(SVGPathElement | null)[]>([]);
@@ -331,10 +332,7 @@ export const LinearWavyProgressIndicator = React.forwardRef<
   return (
     <Progress.Root
       {...rest}
-      ref={(node) => {
-        containerRef.current = node;
-        assignRef(ref, node);
-      }}
+      ref={mergedContainerRef}
       value={isIndeterminate ? null : Math.round(targetProgress * 100)}
       locale={locale}
       aria-label={resolvedAriaLabel}
@@ -445,6 +443,7 @@ export const CircularWavyProgressIndicator = React.forwardRef<
   } = useM3ERuntime();
   const resolvedAriaLabel = ariaLabel ?? t("progress.wavyCircularLabel");
   const rootRef = React.useRef<HTMLDivElement | null>(null);
+  const mergedRootRef = useMergedRef(rootRef, ref);
   const offscreen = useOffscreen(rootRef);
   const isPaused = (pausedProp ?? contextPaused) || offscreen;
   const isIndeterminate = value === null || value === undefined;
@@ -677,10 +676,7 @@ export const CircularWavyProgressIndicator = React.forwardRef<
   return (
     <Progress.Root
       {...rest}
-      ref={(node) => {
-        rootRef.current = node;
-        assignRef(ref, node);
-      }}
+      ref={mergedRootRef}
       value={isIndeterminate ? null : Math.round(targetProgress * 100)}
       locale={locale}
       aria-label={resolvedAriaLabel}

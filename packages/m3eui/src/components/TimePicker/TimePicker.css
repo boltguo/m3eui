@@ -259,11 +259,6 @@
   pointer-events: none;
 }
 
-.m3e-time-picker__dial-num:focus-visible {
-  outline: 3px solid var(--m3e-color-secondary);
-  outline-offset: 2px;
-}
-
 .m3e-time-picker__kb-field {
   display: flex;
   flex-direction: column;

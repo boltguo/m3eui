@@ -9,7 +9,7 @@ import {
 } from "../../tokens/topology.js";
 import { useM3ERuntime } from "../../context/M3EContext.js";
 import { useM3EScalarSpringEffect } from "../../hooks/useM3ESpring.js";
-import { assignRef } from "../../internal/assignRef.js";
+import { useMergedRef } from "../../internal/useMergedRef.js";
 import { INERT_TRUE } from "../../internal/inert.js";
 import { FAB, type M3EFABProps } from "../FAB/FAB.js";
 import { useIsoLayoutEffect } from "../../internal/useIsoLayoutEffect.js";
@@ -116,6 +116,7 @@ export const FloatingToolbar = React.forwardRef<HTMLDivElement, M3EFloatingToolb
   const resolvedAriaLabel = ariaLabel ?? t("floatingToolbar.ariaLabel");
   const isVertical = orientation === "vertical";
   const layoutRef = React.useRef<HTMLDivElement | null>(null);
+  const mergedLayoutRef = useMergedRef(layoutRef, ref);
   const toolbarRef = React.useRef<HTMLDivElement | null>(null);
   const companionRef = React.useRef<HTMLDivElement | null>(null);
   const companionFabBtnRef = React.useRef<HTMLElement | null>(null);
@@ -341,10 +342,7 @@ export const FloatingToolbar = React.forwardRef<HTMLDivElement, M3EFloatingToolb
   return (
     <div
       {...rest}
-      ref={(node) => {
-        layoutRef.current = node;
-        assignRef(ref, node);
-      }}
+      ref={mergedLayoutRef}
       className={
         className
           ? `m3e-floating-toolbar-layout ${className}`

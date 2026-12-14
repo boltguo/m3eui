@@ -1,5 +1,6 @@
-import { useState } from "react";
-import { act } from "react";
+import { act, useState } from "react";
+import { hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { PausedWrapper, setupDomTest } from "../../__tests__/domHarness.js";
 import { M3EProvider } from "../../context/M3EProvider.js";
@@ -8,6 +9,36 @@ import { DatePicker, DatePickerField } from "./DatePicker.js";
 
 describe("DatePicker & DatePickerField", () => {
   const dom = setupDomTest();
+
+  it("hydrates with the local day when server and client dates differ", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2026, 11, 14, 12));
+    const tree = (
+      <PausedWrapper locale="en-US">
+        <DatePicker />
+        <DatePicker defaultValue="2026-12-14" />
+        <DatePickerField name="day" />
+        <DatePickerField mode="range" name="period" />
+      </PausedWrapper>
+    );
+    const host = document.createElement("div");
+    host.innerHTML = renderToString(tree);
+    vi.setSystemTime(new Date(2026, 11, 13, 12));
+    const onRecoverableError = vi.fn();
+    let root!: ReturnType<typeof hydrateRoot>;
+    await act(async () => {
+      root = hydrateRoot(host, tree, { onRecoverableError });
+    });
+    try {
+      expect(onRecoverableError).not.toHaveBeenCalled();
+      expect(host.querySelector<HTMLInputElement>('[name="day"]')?.value).toBe("2026-12-13");
+      expect(host.querySelector<HTMLInputElement>('[name="period"]')?.value).toMatch(/^2026-12-13\//);
+      const today = host.querySelectorAll('[aria-current="date"]');
+      expect(Array.from(today, (day) => day.textContent)).toEqual(["13", "13"]);
+    } finally {
+      act(() => root.unmount());
+    }
+  });
 
   it("localizes DatePicker titles and month headers across en-US and ja-JP", () => {
     act(() => {
@@ -57,6 +88,7 @@ describe("DatePicker & DatePickerField", () => {
     });
 
     const firstPicker = dom.container.querySelectorAll(".m3e-date-picker")[0]!;
+    expect(firstPicker.querySelector(".m3e-date-picker__day:not(:disabled)")).not.toBeNull();
     const navButtons = firstPicker.querySelectorAll<HTMLButtonElement>(".m3e-date-picker__nav-btn");
     expect(navButtons[0]!.disabled).toBe(true);
     expect(navButtons[1]!.disabled).toBe(false);
@@ -268,6 +300,7 @@ describe("DatePicker & DatePickerField", () => {
     expect(form.querySelector(".m3e-date-picker__headline")?.textContent).toContain("Nov 20");
     await act(async () => {
       form.reset();
+      await new Promise((resolve) => setTimeout(resolve, 0));
     });
     expect(form.querySelector(".m3e-date-picker__headline")?.textContent).toContain("Nov 10");
     expect(form.querySelector<HTMLInputElement>('input[name="releaseDate"]')?.value).toBe("2026-11-10");

@@ -18,7 +18,7 @@ import {
 } from "../../i18n/index.js";
 import { Button } from "../Button/Button.js";
 import { TextField } from "../TextField/TextField.js";
-import { assignRef } from "../../internal/assignRef.js";
+import { useMergedRef } from "../../internal/useMergedRef.js";
 import { joinIds, useFormReset } from "../../internal/formField.js";
 import { useAdaptivePositionMethod } from "../../internal/positionMethod.js";
 import { useM3ERipple } from "../../internal/ripple.js";
@@ -27,15 +27,15 @@ import {
   FieldTrigger,
   PickerFieldFrame,
 } from "../../internal/pickerField.js";
-import { DateCalendar } from "../../internal/calendar.js";
+import { DateCalendar, useClientToday } from "../../internal/calendar.js";
 import {
   clampPlainDateToBounds,
   comparePlainDates,
   formatPlainDate,
   getDaysInMonth,
-  getTodayPlainDate,
   isIsoOutOfBounds,
   parsePlainDate,
+  type ParsedPlainDate,
   type PlainDateRange,
   type PlainDateString,
 } from "../../internal/plainDate.js";
@@ -44,6 +44,7 @@ export {
   comparePlainDates,
   formatPlainDate,
   parsePlainDate,
+  type ParsedPlainDate,
   type PlainDateRange,
   type PlainDateString,
 };
@@ -80,35 +81,31 @@ const SingleDatePicker = React.forwardRef<HTMLDivElement, M3EDatePickerSinglePro
   className,
   style,
   ...rest
-}, ref): React.JSX.Element {
+}, ref): React.JSX.Element | null {
   const { locale, t } = useM3ERuntime();
   const resolvedTitle = title ?? t("datePicker.title");
-  const today = React.useMemo(() => getTodayPlainDate(), []);
-  const [defaultIso] = React.useState<string>(() =>
-    defaultValue !== undefined ? defaultValue : formatPlainDate(today),
-  );
-  const [uncontrolledIso, setUncontrolledIso] = React.useState<string>(defaultIso);
+  const today = useClientToday();
+  const [defaultIso] = React.useState(defaultValue);
+  const [uncontrolledIso, setUncontrolledIso] = React.useState(defaultIso);
   const [resetCount, setResetCount] = React.useState(0);
   const calendarRef = React.useRef<HTMLDivElement | null>(null);
+  const mergedCalendarRef = useMergedRef(calendarRef, ref);
   useFormReset(
     calendarRef,
     () => {
       setUncontrolledIso(defaultIso);
       setResetCount((c) => c + 1);
     },
-    controlledValue === undefined,
+    controlledValue === undefined && today !== null,
   );
-  const selectedIso = controlledValue ?? uncontrolledIso;
+  const selectedIso = controlledValue ?? uncontrolledIso ?? (today ? formatPlainDate(today) : "");
   const parsed = parsePlainDate(selectedIso);
-  const initialDate =
-    parsed ?? clampPlainDateToBounds(today, minDate, maxDate);
+  const initialDate = parsed ?? today;
+  if (!initialDate) return null;
 
   return (
     <DateCalendar
-      containerRef={(node) => {
-        calendarRef.current = node;
-        assignRef(ref, node);
-      }}
+      containerRef={mergedCalendarRef}
       rootProps={rest}
       header={
         <>
@@ -118,7 +115,8 @@ const SingleDatePicker = React.forwardRef<HTMLDivElement, M3EDatePickerSinglePro
           </div>
         </>
       }
-      initialDate={initialDate}
+      today={today}
+      initialDate={clampPlainDateToBounds(initialDate, minDate, maxDate)}
       anchorIso={parsed ? selectedIso : ""}
       resetCount={resetCount}
       selection={
@@ -154,8 +152,7 @@ export interface M3EDatePickerRangeProps extends CalendarRootAttributes {
   readonly style?: React.CSSProperties;
 }
 
-function getDefaultRange(): PlainDateRange {
-  const today = getTodayPlainDate();
+function getDefaultRange(today: ParsedPlainDate): PlainDateRange {
   return {
     start: formatPlainDate(today),
     end: formatPlainDate({
@@ -182,20 +179,17 @@ const RangeDatePicker = React.forwardRef<
   className,
   style,
   ...rest
-}, ref): React.JSX.Element {
+}, ref): React.JSX.Element | null {
   const { locale, t } = useM3ERuntime();
   const resolvedTitle = title ?? t("datePicker.rangeTitle");
-  const today = React.useMemo(() => getTodayPlainDate(), []);
-
-  const [defaultRange] = React.useState<PlainDateRange>(
-    () => defaultValue ?? getDefaultRange(),
-  );
-  const [uncontrolledRange, setUncontrolledRange] =
-    React.useState<PlainDateRange>(defaultRange);
+  const today = useClientToday();
+  const [defaultRange] = React.useState(defaultValue);
+  const [uncontrolledRange, setUncontrolledRange] = React.useState(defaultRange);
   const [resetCount, setResetCount] = React.useState(0);
   const [draftAnchor, setDraftAnchor] = React.useState<string | null>(null);
   const [hoverIso, setHoverIso] = React.useState<string | null>(null);
   const calendarRef = React.useRef<HTMLDivElement | null>(null);
+  const mergedCalendarRef = useMergedRef(calendarRef, ref);
 
   useFormReset(
     calendarRef,
@@ -205,10 +199,11 @@ const RangeDatePicker = React.forwardRef<
       setHoverIso(null);
       setResetCount((c) => c + 1);
     },
-    controlledRange === undefined,
+    controlledRange === undefined && today !== null,
   );
 
-  const activeRange = controlledRange ?? uncontrolledRange;
+  const activeRange =
+    controlledRange ?? uncontrolledRange ?? (today ? getDefaultRange(today) : EMPTY_RANGE);
   const startParsed = parsePlainDate(activeRange.start);
   const endParsed = parsePlainDate(activeRange.end);
 
@@ -264,10 +259,8 @@ const RangeDatePicker = React.forwardRef<
           ? `… – ${formatLocalizedFullDate(locale, endParsed)}`
           : "—";
 
-  const initialDate =
-    startParsed ??
-    endParsed ??
-    clampPlainDateToBounds(today, minDate, maxDate);
+  const initialDate = startParsed ?? endParsed ?? today;
+  if (!initialDate) return null;
   const anchorIso = startParsed
     ? activeRange.start
     : endParsed
@@ -276,10 +269,7 @@ const RangeDatePicker = React.forwardRef<
 
   return (
     <DateCalendar
-      containerRef={(node) => {
-        calendarRef.current = node;
-        assignRef(ref, node);
-      }}
+      containerRef={mergedCalendarRef}
       rootProps={rest}
       range
       header={
@@ -293,7 +283,8 @@ const RangeDatePicker = React.forwardRef<
           </div>
         </>
       }
-      initialDate={initialDate}
+      today={today}
+      initialDate={clampPlainDateToBounds(initialDate, minDate, maxDate)}
       anchorIso={anchorIso}
       resetCount={resetCount}
       selection={effectiveRange}
@@ -388,8 +379,7 @@ function DatePickerFieldShell({
   "aria-describedby": ariaDescribedBy,
   hasValue,
   hiddenValue,
-  hiddenPattern,
-  validate,
+  validationError,
   displayText,
   popupAriaLabel,
   renderModal,
@@ -403,14 +393,14 @@ function DatePickerFieldShell({
   readonly forwardedRef: React.ForwardedRef<HTMLButtonElement>;
   readonly hasValue: boolean;
   readonly hiddenValue: string;
-  readonly hiddenPattern?: string;
-  readonly validate?: () => string | string[] | null;
+  readonly validationError: string | null;
   readonly displayText: React.ReactNode;
   readonly popupAriaLabel: string;
   readonly renderModal: (open: boolean, close: () => void) => React.ReactNode;
   readonly renderPopover: (close: () => void) => React.ReactNode;
 }): React.JSX.Element {
   const portalContainer = useM3EPortalContainer();
+  const mergedTriggerRef = useMergedRef(triggerRef, forwardedRef);
   const isDisabled = useFieldsetDisabled(disabled);
   const [open, setOpen] = React.useState(false);
   const positionMethod = useAdaptivePositionMethod(triggerRef, open);
@@ -449,8 +439,8 @@ function DatePickerFieldShell({
         floating={isLabelFloated}
         popupOpen={!readOnly && open}
         hiddenValue={hiddenValue}
-        hiddenPattern={hiddenPattern}
-        validate={validate}
+        hiddenPattern={validationError ? "(?!)" : undefined}
+        validate={() => validationError}
         triggerRef={triggerRef}
         className={
           className
@@ -463,10 +453,7 @@ function DatePickerFieldShell({
           <FieldTrigger
             {...triggerProps}
             modal={modal}
-            ref={(node: HTMLButtonElement | null) => {
-              triggerRef.current = node;
-              assignRef(forwardedRef, node);
-            }}
+            ref={mergedTriggerRef}
             {...triggerAriaProps}
             aria-describedby={joinIds(ariaDescribedBy, triggerAriaProps["aria-describedby"])}
             disabled={isDisabled}
@@ -528,11 +515,9 @@ const SingleDatePickerField = React.forwardRef<
   ...shellProps
 }, ref): React.JSX.Element {
   const { locale, t } = useM3ERuntime();
-  const today = React.useMemo(() => getTodayPlainDate(), []);
-  const [defaultIso] = React.useState<string>(() =>
-    defaultValue !== undefined ? defaultValue : formatPlainDate(today),
-  );
-  const [uncontrolledIso, setUncontrolledIso] = React.useState<string>(defaultIso);
+  const today = useClientToday();
+  const [defaultIso] = React.useState(defaultValue);
+  const [uncontrolledIso, setUncontrolledIso] = React.useState(defaultIso);
   const triggerRef = React.useRef<HTMLButtonElement | null>(null);
   useFormReset(
     triggerRef,
@@ -540,12 +525,13 @@ const SingleDatePickerField = React.forwardRef<
     controlledValue === undefined,
   );
 
-  const currentIso = controlledValue ?? uncontrolledIso;
+  const currentIso = controlledValue ?? uncontrolledIso ?? (today ? formatPlainDate(today) : "");
   const commit = (next: string) => {
     if (controlledValue === undefined) setUncontrolledIso(next);
     onValueChange?.(next);
   };
   const parsed = parsePlainDate(currentIso);
+  const outOfBounds = Boolean(parsed && isIsoOutOfBounds(currentIso, minDate, maxDate, isDateDisabled));
   const popupAriaLabel =
     typeof shellProps.label === "string" && shellProps.label.trim().length > 0
       ? shellProps.label
@@ -558,6 +544,7 @@ const SingleDatePickerField = React.forwardRef<
       forwardedRef={ref}
       hasValue={parsed !== null}
       hiddenValue={parsed ? currentIso : ""}
+      validationError={outOfBounds ? t("textField.defaultInvalid") : null}
       displayText={parsed ? formatLocalizedFullDate(locale, parsed) : ""}
       popupAriaLabel={popupAriaLabel}
       renderModal={(open, close) => (
@@ -601,11 +588,9 @@ const RangeDatePickerField = React.forwardRef<
   ...shellProps
 }, ref): React.JSX.Element {
   const { locale, t } = useM3ERuntime();
-  const [defaultRange] = React.useState<PlainDateRange>(
-    () => defaultValue ?? getDefaultRange(),
-  );
-  const [uncontrolledRange, setUncontrolledRange] =
-    React.useState<PlainDateRange>(defaultRange);
+  const today = useClientToday();
+  const [defaultRange] = React.useState(defaultValue);
+  const [uncontrolledRange, setUncontrolledRange] = React.useState(defaultRange);
   const triggerRef = React.useRef<HTMLButtonElement | null>(null);
   useFormReset(
     triggerRef,
@@ -613,7 +598,8 @@ const RangeDatePickerField = React.forwardRef<
     controlledRange === undefined,
   );
 
-  const activeRange = controlledRange ?? uncontrolledRange;
+  const activeRange =
+    controlledRange ?? uncontrolledRange ?? (today ? getDefaultRange(today) : EMPTY_RANGE);
   const commit = (next: PlainDateRange) => {
     if (controlledRange === undefined) setUncontrolledRange(next);
     onValueChange?.(next);
@@ -625,7 +611,11 @@ const RangeDatePickerField = React.forwardRef<
     startParsed !== null &&
     endParsed !== null &&
     comparePlainDates(activeRange.start, activeRange.end) <= 0;
-  const isPartial = !isEmpty && !isComplete;
+  const invalidRange = !isEmpty && (
+    !isComplete ||
+    isIsoOutOfBounds(activeRange.start, minDate, maxDate, isDateDisabled) ||
+    isIsoOutOfBounds(activeRange.end, minDate, maxDate, isDateDisabled)
+  );
   const displayText = isComplete
     ? formatLocalizedDateRange(locale, startParsed, endParsed)
     : isEmpty
@@ -643,10 +633,7 @@ const RangeDatePickerField = React.forwardRef<
       forwardedRef={ref}
       hasValue={!isEmpty}
       hiddenValue={isEmpty ? "" : `${activeRange.start}/${activeRange.end}`}
-      hiddenPattern={
-        isPartial ? "^\\d{4}-\\d{2}-\\d{2}/\\d{4}-\\d{2}-\\d{2}$" : undefined
-      }
-      validate={() => (isPartial ? t("textField.defaultInvalid") : null)}
+      validationError={invalidRange ? t("textField.defaultInvalid") : null}
       displayText={displayText}
       popupAriaLabel={popupAriaLabel}
       renderModal={(open, close) => (

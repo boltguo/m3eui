@@ -7,8 +7,15 @@
 }
 
 .m3e-slider[data-disabled] {
-  opacity: 0.38;
   pointer-events: none;
+}
+
+.m3e-slider[data-disabled] .m3e-slider__control {
+  opacity: 0.38;
+}
+
+.m3e-slider[data-disabled] :is(.m3e-slider__label, .m3e-slider__value) {
+  color: var(--m3e-color-on-surface-variant);
 }
 
 .m3e-slider__header {

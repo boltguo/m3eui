@@ -11,7 +11,7 @@ import {
   useM3EScalarSpringEffect,
   usePressHoldState,
 } from "../../hooks/useM3ESpring.js";
-import { assignRef } from "../../internal/assignRef.js";
+import { useMergedRef } from "../../internal/useMergedRef.js";
 import { Badge } from "../Badge/Badge.js";
 import {
   NavList,
@@ -369,13 +369,7 @@ function NavigationRailInner<Value extends string = string>(
     () => true,
   );
   const railElRef = React.useRef<HTMLElement | null>(null);
-  const mergeRailRef = React.useCallback(
-    (node: HTMLElement | null) => {
-      railElRef.current = node;
-      assignRef(ref, node);
-    },
-    [ref],
-  );
+  const mergeRailRef = useMergedRef(railElRef, ref);
   const [initWidth] = React.useState(
     isExpanded ? expandedWidth : NAVIGATION_RAIL_TOKENS.collapsedWidth,
   );

@@ -82,8 +82,17 @@ export function useFormReset(
     const el = enabled ? elementRef.current : null;
     const form = el instanceof HTMLInputElement ? el.form : el?.closest("form");
     if (!form) return;
-    const handler = () => onResetRef.current();
+    let active = true;
+    const handler = (event: Event) => {
+      // Native reset can run microtasks before React's delegated onReset.
+      setTimeout(() => {
+        if (active && !event.defaultPrevented) onResetRef.current();
+      }, 0);
+    };
     form.addEventListener("reset", handler);
-    return () => form.removeEventListener("reset", handler);
+    return () => {
+      active = false;
+      form.removeEventListener("reset", handler);
+    };
   }, [enabled, elementRef]);
 }

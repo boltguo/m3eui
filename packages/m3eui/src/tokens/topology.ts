@@ -1153,9 +1153,7 @@ export type TopAppBarVariant =
 export interface TopAppBarGeometryOutput {
   readonly height: number;
   readonly titleFontSize: number;
-  readonly subtitleOpacity: number;
   readonly isElevated: boolean;
-  readonly isTwoRow: boolean;
 }
 
 export const TOP_APP_BAR_SPECS = {
@@ -1189,9 +1187,7 @@ export function resolveTopAppBarGeometry(input: {
     return {
       height: TOP_APP_BAR_SPECS.collapsedHeight,
       titleFontSize: TOP_APP_BAR_SPECS.collapsedTitleSize,
-      subtitleOpacity: 1,
       isElevated: scrolled,
-      isTwoRow: false,
     };
   }
 
@@ -1212,9 +1208,7 @@ export function resolveTopAppBarGeometry(input: {
     height: expandedH + (TOP_APP_BAR_SPECS.collapsedHeight - expandedH) * t,
     titleFontSize:
       expandedFont + (TOP_APP_BAR_SPECS.collapsedTitleSize - expandedFont) * t,
-    subtitleOpacity: Math.max(0, 1 - t * 1.4),
     isElevated: scrolled || t > 0.08,
-    isTwoRow: t < 0.72,
   };
 }
 

@@ -16,6 +16,82 @@ import { Fieldset, Form } from "./Form.js";
 describe("Form & Fieldset", () => {
   const dom = setupDomTest();
 
+  it("validates disabled and out-of-bounds dates again when restrictions change", async () => {
+    const submit = vi.fn();
+    const render = (minDate: string, disableEnd: boolean) => (
+      <M3EProvider syncDocumentRoot={false}>
+        <Form onFormSubmit={submit}>
+          <DatePickerField name="day" defaultValue="2026-05-10" minDate={minDate} required />
+          <DatePickerField
+            name="trip"
+            mode="range"
+            defaultValue={{ start: "2026-05-10", end: "2026-05-13" }}
+            isDateDisabled={(iso) => disableEnd && iso === "2026-05-13"}
+          />
+          <button type="submit">Save</button>
+        </Form>
+      </M3EProvider>
+    );
+    for (const [minDate, disableEnd] of [
+      ["2026-05-11", false],
+      ["2026-05-10", true],
+      ["2026-05-10", false],
+    ] as const) {
+      await act(async () => dom.root.render(render(minDate, disableEnd)));
+      await act(async () => {
+        dom.container.querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
+      });
+      expect(submit).toHaveBeenCalledTimes(minDate === "2026-05-10" && !disableEnd ? 1 : 0);
+    }
+  });
+
+  it("keeps canceled edits and restores native and submitted values on reset", async () => {
+    const submit = vi.fn();
+    let cancel = true;
+    await act(async () => {
+      dom.root.render(
+        <M3EProvider syncDocumentRoot={false}>
+          <Form onFormSubmit={submit} onReset={(event) => { if (cancel) event.preventDefault(); }}>
+            <Checkbox name="active" aria-label="Active" />
+            <RadioGroup name="plan" defaultValue="a">
+              <Radio value="a" aria-label="A" />
+              <Radio value="b" aria-label="B" />
+            </RadioGroup>
+            <Slider name="volume" defaultValue={20} showValue />
+            <button type="submit">Save</button>
+          </Form>
+        </M3EProvider>,
+      );
+    });
+    const form = dom.container.querySelector("form")!;
+    await act(async () => {
+      form.querySelector<HTMLElement>('[role="checkbox"]')!.click();
+      form.querySelectorAll<HTMLElement>('[role="radio"]')[1]!.click();
+      form.querySelector('input[type="range"]')!.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }),
+      );
+    });
+    const reset = async () => {
+      await act(async () => {
+        form.reset();
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+    };
+    await reset();
+    expect(form.querySelector('[role="checkbox"]')?.getAttribute("aria-checked")).toBe("true");
+    expect(form.querySelectorAll('[role="radio"]')[1]?.getAttribute("aria-checked")).toBe("true");
+    expect(form.querySelector(".m3e-slider__value")?.textContent).toBe("21");
+    cancel = false;
+    await reset();
+    expect(new FormData(form).get("plan")).toBe("a");
+    expect(form.querySelectorAll('[role="radio"]')[0]?.getAttribute("aria-checked")).toBe("true");
+    expect(form.querySelector(".m3e-slider__value")?.textContent).toBe("20");
+    await act(async () => {
+      form.querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
+    });
+    expect(submit.mock.calls[0]?.[0]).toEqual({ active: false, plan: "a", volume: 20 });
+  });
+
   it("passes every named m3eui control to onFormSubmit", async () => {
     const onFormSubmit = vi.fn();
     await act(async () => {

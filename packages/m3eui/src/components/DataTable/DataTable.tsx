@@ -65,7 +65,7 @@ function TableExpandButton({
 export type SortDirection = "ascending" | "descending";
 
 const NESTED_INTERACTIVE_SELECTOR =
-  'button, a, input, select, textarea, label, [role="checkbox"], [role="button"]';
+  'button, a, input, select, textarea, label, [contenteditable]:not([contenteditable="false"]), [role="checkbox"], [role="button"], [role="switch"], [role="radio"], [role="slider"], [role="link"], [role="combobox"]';
 
 export interface M3EDataTableColumn<Row> {
   readonly id: string;
@@ -169,6 +169,165 @@ function ExpandChevronSvg({ expanded }: { readonly expanded: boolean }) {
   );
 }
 
+type CellStyle = (
+  key: string,
+  sticky?: "start" | "end",
+  width?: number | string,
+) => React.CSSProperties | undefined;
+
+interface TableRowProps<Row> extends Pick<M3EDataTableProps<Row>, "columns" | "onRowClick" | "renderExpandedRow"> {
+  row: Row;
+  rowKey: string;
+  rowIndex: number;
+  expandRowId: string;
+  isExpanded: boolean;
+  selectable: boolean;
+  isSelected: boolean;
+  hasStickyStart: boolean;
+  getCellStyle: CellStyle;
+  toggleRef: React.RefObject<(key: string, kind: "select" | "expand") => void>;
+}
+
+function TableRowInner<Row>({
+  row,
+  rowKey,
+  rowIndex,
+  columns,
+  onRowClick,
+  renderExpandedRow,
+  expandRowId,
+  isExpanded,
+  selectable,
+  isSelected,
+  hasStickyStart,
+  getCellStyle,
+  toggleRef,
+}: TableRowProps<Row>) {
+  const { t } = useM3EI18n();
+  const expandable = Boolean(renderExpandedRow);
+  return (
+    <>
+      <tr
+        className="m3e-data-table__row"
+        data-selected={isSelected ? "" : undefined}
+        data-expanded={isExpanded ? "" : undefined}
+        data-clickable={onRowClick ? "" : undefined}
+        tabIndex={onRowClick ? 0 : undefined}
+        onClick={
+          onRowClick
+            ? (e) => {
+                const target = e.target as Element;
+                if (
+                  e.defaultPrevented ||
+                  !e.currentTarget.contains(target) ||
+                  target.closest(NESTED_INTERACTIVE_SELECTOR)
+                ) {
+                  return;
+                }
+                onRowClick(row, rowIndex);
+              }
+            : undefined
+        }
+        onKeyDown={
+          onRowClick
+            ? (e) => {
+                if (
+                  e.defaultPrevented ||
+                  e.target !== e.currentTarget ||
+                  (e.key !== "Enter" && e.key !== " ")
+                ) {
+                  return;
+                }
+                e.preventDefault();
+                onRowClick(row, rowIndex);
+              }
+            : undefined
+        }
+      >
+        {expandable ? (
+          <td
+            className="m3e-data-table__td m3e-data-table__td--expand"
+            data-sticky={hasStickyStart ? "start" : undefined}
+            style={getCellStyle(
+              "__expand",
+              hasStickyStart ? "start" : undefined,
+            )}
+          >
+            <TableExpandButton
+              expanded={isExpanded}
+              controlsId={expandRowId}
+              ariaLabel={t(
+                isExpanded
+                  ? "dataTable.collapseRow"
+                  : "dataTable.expandRow",
+                { index: rowIndex + 1 },
+              )}
+              onClick={() => toggleRef.current(rowKey, "expand")}
+            />
+          </td>
+        ) : null}
+
+        {selectable ? (
+          <td
+            className="m3e-data-table__td m3e-data-table__td--checkbox"
+            data-sticky={hasStickyStart ? "start" : undefined}
+            style={getCellStyle(
+              "__select",
+              hasStickyStart ? "start" : undefined,
+            )}
+          >
+            <Checkbox
+              aria-label={t("dataTable.selectRow", {
+                index: rowIndex + 1,
+              })}
+              checked={isSelected}
+              onCheckedChange={() => toggleRef.current(rowKey, "select")}
+            />
+          </td>
+        ) : null}
+
+        {columns.map((col, colIndex) => {
+          const isRowHeader =
+            col.isRowHeader ?? colIndex === 0;
+          const CellTag = isRowHeader ? "th" : "td";
+
+          return (
+            <CellTag
+              key={col.id}
+              scope={isRowHeader ? "row" : undefined}
+              className="m3e-data-table__td"
+              data-align={col.align ?? "start"}
+              data-sticky={col.sticky}
+              style={getCellStyle(col.id, col.sticky, col.width)}
+            >
+              {col.cell(row, rowIndex)}
+            </CellTag>
+          );
+        })}
+      </tr>
+      {expandable && isExpanded && renderExpandedRow ? (
+        <tr
+          id={expandRowId}
+          className="m3e-data-table__expanded-row"
+        >
+          <td
+            colSpan={
+              columns.length +
+              (selectable ? 1 : 0) +
+              (expandable ? 1 : 0)
+            }
+            className="m3e-data-table__expanded-cell"
+          >
+            {renderExpandedRow(row, rowIndex)}
+          </td>
+        </tr>
+      ) : null}
+    </>
+  );
+}
+
+const TableRow = React.memo(TableRowInner) as typeof TableRowInner;
+
 function DataTableInner<Row>(
   {
     caption,
@@ -265,7 +424,12 @@ function DataTableInner<Row>(
     () => new Set(selectedKeys),
     [selectedKeys],
   );
-  const selectedCount = allRowKeys.filter((k) => selectedSet.has(k)).length;
+  let selectedCount = 0;
+  if (selectable && selectedSet.size) {
+    for (const key of allRowKeys) {
+      if (selectedSet.has(key)) selectedCount++;
+    }
+  }
   const allSelected =
     allRowKeys.length > 0 && selectedCount === allRowKeys.length;
   const someSelected = selectedCount > 0 && !allSelected;
@@ -382,31 +546,27 @@ function DataTableInner<Row>(
     return undefined;
   }, [hasStickyColumns, hasStickyStart, expandable, selectable, columns]);
 
-  const getStickyStyle = (
-    key: string,
-    sticky?: "start" | "end",
-  ): React.CSSProperties | undefined => {
-    if (!sticky) return undefined;
-    const offset = stickyOffsets[key] ?? 0;
-    return sticky === "start"
-      ? { insetInlineStart: `${offset}px` }
-      : { insetInlineEnd: `${offset}px` };
-  };
+  const getCellStyle = React.useCallback<CellStyle>((key, sticky, width) => {
+    if (!sticky && width === undefined) return undefined;
+    const style: React.CSSProperties = {};
+    if (width !== undefined) style.width = typeof width === "number" ? `${width}px` : width;
+    if (sticky) {
+      const side = sticky === "start" ? "insetInlineStart" : "insetInlineEnd";
+      style[side] = `${stickyOffsets[key] ?? 0}px`;
+    }
+    return style;
+  }, [stickyOffsets]);
 
-  const getCellStyle = (
-    key: string,
-    sticky?: "start" | "end",
-    width?: number | string,
-  ): React.CSSProperties | undefined => {
-    const stickyStyle = getStickyStyle(key, sticky);
-    const resolvedWidth =
-      typeof width === "number" ? `${width}px` : width;
-    if (!stickyStyle && resolvedWidth === undefined) return undefined;
-    return {
-      ...(resolvedWidth !== undefined ? { width: resolvedWidth } : undefined),
-      ...stickyStyle,
-    };
+  const toggleRow = (key: string, kind: "select" | "expand") => {
+    const keys = kind === "select" ? selectedKeys : expandedKeys;
+    const current = kind === "select" ? selectedSet : expandedSet;
+    const commit = kind === "select" ? commitSelectedKeys : commitExpandedKeys;
+    commit(current.has(key) ? keys.filter((k) => k !== key) : [...keys, key]);
   };
+  const toggleRef = React.useRef(toggleRow);
+  useIsoLayoutEffect(() => {
+    toggleRef.current = toggleRow;
+  });
 
   return (
     <div
@@ -453,7 +613,7 @@ function DataTableInner<Row>(
                   scope="col"
                   className="m3e-data-table__th m3e-data-table__th--expand"
                   data-sticky={hasStickyStart ? "start" : undefined}
-                  style={getStickyStyle(
+                  style={getCellStyle(
                     "__expand",
                     hasStickyStart ? "start" : undefined,
                   )}
@@ -472,7 +632,7 @@ function DataTableInner<Row>(
                   scope="col"
                   className="m3e-data-table__th m3e-data-table__th--checkbox"
                   data-sticky={hasStickyStart ? "start" : undefined}
-                  style={getStickyStyle(
+                  style={getCellStyle(
                     "__select",
                     hasStickyStart ? "start" : undefined,
                   )}
@@ -555,7 +715,7 @@ function DataTableInner<Row>(
                     <td
                       className="m3e-data-table__td m3e-data-table__td--expand"
                       data-sticky={hasStickyStart ? "start" : undefined}
-                      style={getStickyStyle(
+                      style={getCellStyle(
                         "__expand",
                         hasStickyStart ? "start" : undefined,
                       )}
@@ -567,7 +727,7 @@ function DataTableInner<Row>(
                     <td
                       className="m3e-data-table__td m3e-data-table__td--checkbox"
                       data-sticky={hasStickyStart ? "start" : undefined}
-                      style={getStickyStyle(
+                      style={getCellStyle(
                         "__select",
                         hasStickyStart ? "start" : undefined,
                       )}
@@ -580,7 +740,7 @@ function DataTableInner<Row>(
                       key={col.id}
                       className="m3e-data-table__td"
                       data-sticky={col.sticky}
-                      style={getStickyStyle(col.id, col.sticky)}
+                      style={getCellStyle(col.id, col.sticky)}
                     >
                       <SkeletonBase
                         variant="text"
@@ -604,140 +764,24 @@ function DataTableInner<Row>(
               </tr>
             ) : (
               sortedRows.map((row, rowIndex) => {
-                const key = getRowKey(row, rowIndex);
-                const isSelected = selectedSet.has(key);
-                const isExpanded = expandedSet.has(key);
-                const expandRowId = `${captionId}-exp-${rowIndex}`;
-
+                const key = allRowKeys[rowIndex]!;
                 return (
-                  <React.Fragment key={key}>
-                    <tr
-                      className="m3e-data-table__row"
-                      data-selected={isSelected ? "" : undefined}
-                      data-expanded={isExpanded ? "" : undefined}
-                      data-clickable={onRowClick ? "" : undefined}
-                      tabIndex={onRowClick ? 0 : undefined}
-                      onClick={
-                        onRowClick
-                          ? (e) => {
-                              const target = e.target as HTMLElement | null;
-                              if (target?.closest(NESTED_INTERACTIVE_SELECTOR)) {
-                                return;
-                              }
-                              onRowClick(row, rowIndex);
-                            }
-                          : undefined
-                      }
-                      onKeyDown={
-                        onRowClick
-                          ? (e) => {
-                              if (
-                                e.target !== e.currentTarget ||
-                                (e.key !== "Enter" && e.key !== " ")
-                              ) {
-                                return;
-                              }
-                              e.preventDefault();
-                              onRowClick(row, rowIndex);
-                            }
-                          : undefined
-                      }
-                    >
-                      {expandable ? (
-                        <td
-                          className="m3e-data-table__td m3e-data-table__td--expand"
-                          data-sticky={hasStickyStart ? "start" : undefined}
-                          style={getStickyStyle(
-                            "__expand",
-                            hasStickyStart ? "start" : undefined,
-                          )}
-                        >
-                          <TableExpandButton
-                            expanded={isExpanded}
-                            controlsId={expandRowId}
-                            ariaLabel={t(
-                              isExpanded
-                                ? "dataTable.collapseRow"
-                                : "dataTable.expandRow",
-                              { index: rowIndex + 1 },
-                            )}
-                            onClick={() => {
-                              if (isExpanded) {
-                                commitExpandedKeys(
-                                  expandedKeys.filter((k) => k !== key),
-                                );
-                              } else {
-                                commitExpandedKeys([...expandedKeys, key]);
-                              }
-                            }}
-                          />
-                        </td>
-                      ) : null}
-
-                      {selectable ? (
-                        <td
-                          className="m3e-data-table__td m3e-data-table__td--checkbox"
-                          data-sticky={hasStickyStart ? "start" : undefined}
-                          style={getStickyStyle(
-                            "__select",
-                            hasStickyStart ? "start" : undefined,
-                          )}
-                        >
-                          <Checkbox
-                            aria-label={t("dataTable.selectRow", {
-                              index: rowIndex + 1,
-                            })}
-                            checked={isSelected}
-                            onCheckedChange={(checked) => {
-                              if (checked) {
-                                commitSelectedKeys([...selectedKeys, key]);
-                              } else {
-                                commitSelectedKeys(
-                                  selectedKeys.filter((k) => k !== key),
-                                );
-                              }
-                            }}
-                          />
-                        </td>
-                      ) : null}
-
-                      {columns.map((col, colIndex) => {
-                        const isRowHeader =
-                          col.isRowHeader ?? colIndex === 0;
-                        const CellTag = isRowHeader ? "th" : "td";
-
-                        return (
-                          <CellTag
-                            key={col.id}
-                            scope={isRowHeader ? "row" : undefined}
-                            className="m3e-data-table__td"
-                            data-align={col.align ?? "start"}
-                            data-sticky={col.sticky}
-                            style={getCellStyle(col.id, col.sticky, col.width)}
-                          >
-                            {col.cell(row, rowIndex)}
-                          </CellTag>
-                        );
-                      })}
-                    </tr>
-                    {expandable && isExpanded && renderExpandedRow ? (
-                      <tr
-                        id={expandRowId}
-                        className="m3e-data-table__expanded-row"
-                      >
-                        <td
-                          colSpan={
-                            columns.length +
-                            (selectable ? 1 : 0) +
-                            (expandable ? 1 : 0)
-                          }
-                          className="m3e-data-table__expanded-cell"
-                        >
-                          {renderExpandedRow(row, rowIndex)}
-                        </td>
-                      </tr>
-                    ) : null}
-                  </React.Fragment>
+                  <TableRow
+                    key={key}
+                    rowKey={key}
+                    row={row}
+                    rowIndex={rowIndex}
+                    columns={columns}
+                    onRowClick={onRowClick}
+                    renderExpandedRow={renderExpandedRow}
+                    expandRowId={`${captionId}-exp-${rowIndex}`}
+                    isExpanded={expandedSet.has(key)}
+                    selectable={selectable}
+                    isSelected={selectedSet.has(key)}
+                    hasStickyStart={hasStickyStart}
+                    getCellStyle={getCellStyle}
+                    toggleRef={toggleRef}
+                  />
                 );
               })
             )}

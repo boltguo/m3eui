@@ -19,7 +19,7 @@ import {
   useM3EScalarSpringEffect,
   usePressHoldState,
 } from "../../hooks/useM3ESpring.js";
-import { assignRef } from "../../internal/assignRef.js";
+import { useMergedRef } from "../../internal/useMergedRef.js";
 import { useIsoLayoutEffect } from "../../internal/useIsoLayoutEffect.js";
 import { INERT_TRUE } from "../../internal/inert.js";
 import { LinkActionElement, isLinkRenderTarget } from "../../internal/link.js";
@@ -338,13 +338,7 @@ const ExtendedFAB = React.forwardRef<HTMLElement, M3EExtendedFABProps>(
 
     const efabElRef = React.useRef<HTMLElement | null>(null);
     const efabDebugRef = React.useRef<HTMLSpanElement | null>(null);
-    const assignEfabRef = React.useCallback(
-      (node: HTMLElement | null) => {
-        efabElRef.current = node;
-        assignRef(ref, node);
-      },
-      [ref],
-    );
+    const assignEfabRef = useMergedRef(efabElRef, ref);
 
     const targetWidth = expanded ? expandedWidth : collapsedWidth;
     const targetRadius =
@@ -786,6 +780,7 @@ export const FABMenu = React.forwardRef<HTMLDivElement, M3EFABMenuProps>(functio
     React.useState<boolean>(defaultOpen);
   const isOpen = controlledOpen ?? uncontrolledOpen;
   const rootRef = React.useRef<HTMLDivElement | null>(null);
+  const mergedRootRef = useMergedRef(rootRef, ref);
   const triggerRef = React.useRef<HTMLButtonElement | null>(null);
   const itemRefs = React.useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -973,10 +968,7 @@ export const FABMenu = React.forwardRef<HTMLDivElement, M3EFABMenuProps>(functio
   return (
     <div
       {...mergeProps<"div">(rest, rootHandlers)}
-      ref={(node) => {
-        rootRef.current = node;
-        assignRef(ref, node);
-      }}
+      ref={mergedRootRef}
       className={className ? `m3e-fab-menu ${className}` : "m3e-fab-menu"}
       data-open={isOpen ? "" : undefined}
       style={{ flexDirection: "column-reverse", ...style }}

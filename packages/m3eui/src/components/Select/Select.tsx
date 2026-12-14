@@ -17,7 +17,7 @@ import {
   FieldNotchedOutline,
   useFieldsetDisabled,
 } from "../../internal/fieldOutline.js";
-import { assignRef } from "../../internal/assignRef.js";
+import { useMergedRef } from "../../internal/useMergedRef.js";
 import { useFormReset } from "../../internal/formField.js";
 import { CheckIcon, ChevronDownIcon, CloseIcon } from "../../internal/icons.js";
 import { useAdaptivePositionMethod } from "../../internal/positionMethod.js";
@@ -232,6 +232,7 @@ function SelectInner<Value extends string = string>(
   const isDisabled = useFieldsetDisabled(disabled);
   const resolvedPlaceholder = placeholder ?? t("select.placeholder");
   const triggerRef = React.useRef<HTMLButtonElement | null>(null);
+  const mergedTriggerRef = useMergedRef(triggerRef, forwardedRef);
 
   const [isOpen, setIsOpen] = React.useState(false);
   const [uncontrolledValue, setUncontrolledValue] =
@@ -430,12 +431,7 @@ function SelectInner<Value extends string = string>(
 
           <BaseSelect.Trigger
             {...rest}
-            ref={(node) => {
-              const btnNode =
-                node instanceof HTMLButtonElement ? node : null;
-              triggerRef.current = btnNode;
-              assignRef(forwardedRef, btnNode);
-            }}
+            ref={mergedTriggerRef}
             aria-label={!label ? ariaLabel ?? resolvedPlaceholder : undefined}
             aria-invalid={hasExplicitError ? true : undefined}
             className={

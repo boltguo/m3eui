@@ -11,7 +11,7 @@ import {
   FieldNotchedOutline,
   useFieldsetDisabled,
 } from "../../internal/fieldOutline.js";
-import { assignRef } from "../../internal/assignRef.js";
+import { useMergedRef } from "../../internal/useMergedRef.js";
 import { CloseIcon } from "../../internal/icons.js";
 import { useM3ERipple } from "../../internal/ripple.js";
 
@@ -404,6 +404,7 @@ const SingleLineField = React.forwardRef<HTMLInputElement, M3ETextFieldSingleLin
       isFocused,
       setIsFocused,
     } = useFieldValue<HTMLInputElement>(controlledValue, defaultValue, onValueChange);
+    const mergedInputRef = useMergedRef(inputRef, ref);
     const [showPassword, setShowPassword] = React.useState(false);
 
     const isPassword = type === "password";
@@ -482,12 +483,7 @@ const SingleLineField = React.forwardRef<HTMLInputElement, M3ETextFieldSingleLin
           ) : null}
 
           <BaseInput
-            ref={(node) => {
-              const inputNode =
-                node instanceof HTMLInputElement ? node : null;
-              inputRef.current = inputNode;
-              assignRef(ref, inputNode);
-            }}
+            ref={mergedInputRef}
             id={id}
             type={effectiveType}
             value={currentVal}
@@ -566,6 +562,7 @@ const MultilineField = React.forwardRef<
     isFocused,
     setIsFocused,
   } = useFieldValue<HTMLTextAreaElement>(controlledValue, defaultValue, onValueChange);
+  const mergedTextareaRef = useMergedRef(textareaRef, ref);
 
   return (
     <FieldFrame
@@ -590,6 +587,7 @@ const MultilineField = React.forwardRef<
     >
       <BaseField.Control
         {...(rest as BaseField.Control.Props)}
+        ref={mergedTextareaRef}
         id={id}
         required={required}
         readOnly={readOnly}
@@ -600,11 +598,6 @@ const MultilineField = React.forwardRef<
           return (
             <textarea
               {...baseProps}
-              ref={(node) => {
-                textareaRef.current = node;
-                assignRef(baseProps.ref, node);
-                assignRef(ref, node);
-              }}
               rows={rows}
               placeholder={placeholder}
               maxLength={maxLength}

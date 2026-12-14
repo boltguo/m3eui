@@ -74,7 +74,8 @@
 }
 
 .m3e-segmented-list__item[data-disabled] {
-  opacity: 0.38;
+  background-color: var(--m3e-color-surface-container-lowest);
+  color: var(--m3e-color-on-surface-variant);
   cursor: not-allowed;
 }
 

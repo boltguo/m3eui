@@ -8,7 +8,7 @@ import { TextField } from "./TextField.js";
 describe("TextField", () => {
   const dom = setupDomTest();
 
-  it("forwards ref, handles password toggle, clearable, affixes, localized multiline invalid message, and form reset", () => {
+  it("forwards ref, handles password toggle, clearable, affixes, localized multiline invalid message, and form reset", async () => {
     const inputRef = React.createRef<HTMLInputElement>();
     let textVal = "secret123";
 
@@ -101,8 +101,9 @@ describe("TextField", () => {
       form.querySelector<HTMLButtonElement>(".m3e-text-field__icon-btn")!.click();
     });
     expect(tfInput.value).toBe("");
-    act(() => {
+    await act(async () => {
       form.reset();
+      await new Promise((resolve) => setTimeout(resolve, 0));
     });
     expect(tfInput.value).toBe("hello");
   });

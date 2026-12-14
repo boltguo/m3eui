@@ -12,7 +12,7 @@ import { useM3EScalarSpringEffect } from "../../hooks/useM3ESpring.js";
 import { IconButton } from "../IconButton/IconButton.js";
 import { DropdownMenu, type M3EMenuItemSpec } from "../Menu/Menu.js";
 import { MoreVertIconSvg } from "../../internal/icons.js";
-import { assignRef } from "../../internal/assignRef.js";
+import { useMergedRef } from "../../internal/useMergedRef.js";
 import { useIsoLayoutEffect } from "../../internal/useIsoLayoutEffect.js";
 
 export type TopAppBarScrollBehavior =
@@ -55,6 +55,7 @@ export const AppBarRow = React.forwardRef<HTMLDivElement, M3EAppBarRowProps>(
   ): React.JSX.Element {
   const { t } = useM3EI18n();
   const rowRef = React.useRef<HTMLDivElement | null>(null);
+  const mergedRowRef = useMergedRef(rowRef, ref);
   const [fitSlots, setFitSlots] = React.useState<number>(maxVisibleItems);
 
   useIsoLayoutEffect(() => {
@@ -109,10 +110,7 @@ export const AppBarRow = React.forwardRef<HTMLDivElement, M3EAppBarRowProps>(
   return (
     <Toolbar.Root
       {...rest}
-      ref={(node) => {
-        rowRef.current = node;
-        assignRef(ref, node);
-      }}
+      ref={mergedRowRef}
       aria-label={resolvedAriaLabel}
       className={className ? `m3e-app-bar-row ${className}` : "m3e-app-bar-row"}
       style={style}
@@ -190,6 +188,7 @@ export const TopAppBar = React.forwardRef<HTMLElement, M3ETopAppBarProps>(
   const { t } = useM3EI18n();
   const hasSubtitle = Boolean(subtitle);
   const headerRef = React.useRef<HTMLElement | null>(null);
+  const mergedHeaderRef = useMergedRef(headerRef, ref);
   const [autoState, setAutoState] = React.useState({
     elevated: false,
     twoRow: true,
@@ -379,7 +378,6 @@ export const TopAppBar = React.forwardRef<HTMLElement, M3ETopAppBarProps>(
     lineHeight: `var(--m3e-typescale-${expSubScale}-line-height, ${expSubLineRem}rem)`,
     fontWeight: `var(--m3e-typescale-${expSubScale}-weight, 500)`,
     letterSpacing: `var(--m3e-typescale-${expSubScale}-tracking, ${expSubTracking})`,
-    opacity: `max(0, 1 - ${T} * 1.4)`,
   };
 
   const expandedExtraPx = Math.max(0, expandedGeo.height - collapsedH);
@@ -406,10 +404,7 @@ export const TopAppBar = React.forwardRef<HTMLElement, M3ETopAppBarProps>(
       {...rest}
       className={className ? `m3e-top-app-bar ${className}` : "m3e-top-app-bar"}
       data-variant={variant}
-      ref={(node) => {
-        headerRef.current = node;
-        assignRef(ref, node);
-      }}
+      ref={mergedHeaderRef}
       data-elevated={isElevated ? "" : undefined}
       style={{
         ["--m3e-top-app-bar-t" as string]: initialT,
@@ -441,14 +436,6 @@ export const TopAppBar = React.forwardRef<HTMLElement, M3ETopAppBarProps>(
           className="m3e-top-app-bar__inline-titles"
           data-centered={isCentered ? "" : undefined}
           aria-hidden={isFlexible && isTwoRow ? true : undefined}
-          style={
-            isFlexible
-              ? {
-                  opacity: `clamp(0, (${T} - 0.5) / 0.5, 1)`,
-                  pointerEvents: isTwoRow ? "none" : undefined,
-                }
-              : undefined
-          }
         >
           <div className="m3e-top-app-bar__title" style={inlineTitleStyle}>
             {title}
@@ -505,9 +492,7 @@ export const TopAppBar = React.forwardRef<HTMLElement, M3ETopAppBarProps>(
           style={{
             maxHeight: `calc(${expandedExtraPx}px * (1 - ${T}))`,
             overflow: "hidden",
-            opacity: `clamp(0, (0.5 - ${T}) / 0.5, 1)`,
             paddingBottom: `calc(8px * (1 - ${T}))`,
-            pointerEvents: !isTwoRow ? "none" : undefined,
           }}
         >
           <div className="m3e-top-app-bar__title" style={expandedTitleStyle}>

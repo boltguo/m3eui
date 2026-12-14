@@ -22,7 +22,7 @@ import {
   useM3EScalarSpringEffect,
 } from "../../hooks/useM3ESpring.js";
 import { formatLocalizedInteger } from "../../i18n/index.js";
-import { assignRef } from "../../internal/assignRef.js";
+import { useMergedRef } from "../../internal/useMergedRef.js";
 import { joinIds, useFormReset } from "../../internal/formField.js";
 import { PickerFieldFrame } from "../../internal/pickerField.js";
 import { ChevronDownIcon } from "../../internal/icons.js";
@@ -511,6 +511,7 @@ export const ColorPickerField = React.forwardRef<
   const portalContainer = useM3EPortalContainer();
   const isDisabled = useFieldsetDisabled(disabled);
   const triggerRef = React.useRef<HTMLButtonElement | null>(null);
+  const mergedTriggerRef = useMergedRef(triggerRef, ref);
   const [uncontrolledHex, setUncontrolledHex] = React.useState<string>(() =>
     defaultValue.trim() === "" ? "" : normalizeHex(defaultValue),
   );
@@ -584,10 +585,7 @@ export const ColorPickerField = React.forwardRef<
         {({ triggerAriaProps }) => (
           <BasePopover.Trigger
             {...rest}
-            ref={(node: HTMLButtonElement | null) => {
-              triggerRef.current = node;
-              assignRef(ref, node);
-            }}
+            ref={mergedTriggerRef}
             {...triggerAriaProps}
             aria-describedby={joinIds(ariaDescribedBy, triggerAriaProps["aria-describedby"])}
             disabled={isDisabled}

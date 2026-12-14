@@ -21,7 +21,7 @@ import {
   useM3EScalarSpringEffect,
   usePressHoldState,
 } from "../../hooks/useM3ESpring.js";
-import { assignRef } from "../../internal/assignRef.js";
+import { useMergedRef } from "../../internal/useMergedRef.js";
 import { ButtonGroupItemContext } from "../../internal/buttonGroupContext.js";
 import { useFieldsetDisabled } from "../../internal/fieldOutline.js";
 import { Button, type ButtonVariant } from "../Button/Button.js";
@@ -781,10 +781,7 @@ export const ButtonGroup = React.forwardRef<HTMLDivElement, M3EButtonGroupProps>
     ? `m3e-button-group ${className}`
     : "m3e-button-group";
 
-  const setRootRef = (node: HTMLDivElement | null) => {
-    rootRef.current = node;
-    assignRef(ref, node);
-  };
+  const setRootRef = useMergedRef(rootRef, ref);
 
   const measureGhostNode = autoOverflow ? (
     <div

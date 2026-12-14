@@ -17,7 +17,7 @@ import {
   FieldNotchedOutline,
   useFieldsetDisabled,
 } from "../../internal/fieldOutline.js";
-import { assignRef } from "../../internal/assignRef.js";
+import { useMergedRef } from "../../internal/useMergedRef.js";
 import { CheckIcon, ChevronDownIcon, CloseIcon } from "../../internal/icons.js";
 import { useAdaptivePositionMethod } from "../../internal/positionMethod.js";
 import { useM3ERipple } from "../../internal/ripple.js";
@@ -387,11 +387,7 @@ const ComboboxInner = React.forwardRef<HTMLInputElement, M3EComboboxProps>(
       </BaseField.Label>
     ) : null;
 
-    const bindInputRef = (node: HTMLInputElement | null) => {
-      const inputNode = node instanceof HTMLInputElement ? node : null;
-      inputRef.current = inputNode;
-      assignRef(forwardedRef, inputNode);
-    };
+    const bindInputRef = useMergedRef(inputRef, forwardedRef);
 
     return (
       <BaseField.Root

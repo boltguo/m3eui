@@ -141,6 +141,7 @@ export function CommandPalette({
   React.useEffect(() => {
     if (!enableShortcut) return;
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.repeat || e.isComposing) return;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setOpen(!isOpen);

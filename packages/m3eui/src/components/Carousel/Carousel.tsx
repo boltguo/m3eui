@@ -762,7 +762,7 @@ export const Carousel = React.forwardRef<HTMLElement, M3ECarouselProps>(function
         }}
         onScroll={handleTrackScroll}
         onPointerDown={(e) => {
-          if (e.pointerType === "touch" || e.button !== 0 || count <= 1) return;
+          if (e.defaultPrevented || e.pointerType === "touch" || e.button !== 0 || count <= 1) return;
           if (
             e.target instanceof Element &&
             e.target.closest(
@@ -787,6 +787,10 @@ export const Carousel = React.forwardRef<HTMLElement, M3ECarouselProps>(function
         onPointerMove={(e) => {
           const session = dragSessionRef.current;
           if (!session.active || session.pointerId !== e.pointerId) return;
+          if (!(e.buttons & 1)) {
+            finishDrag(e, true);
+            return;
+          }
           const dx = e.clientX - session.startX;
           if (!session.dragging) {
             if (Math.abs(dx) < DRAG_DEADZONE_PX) return;
@@ -811,6 +815,10 @@ export const Carousel = React.forwardRef<HTMLElement, M3ECarouselProps>(function
           );
           scrollTrackToOffset(e.currentTarget, nextOffset, isRtl, false);
         }}
+        onPointerLeave={(e) => {
+          if (!dragSessionRef.current.dragging) finishDrag(e, true);
+        }}
+        onLostPointerCapture={(e) => finishDrag(e, true)}
         onPointerUp={(e) => finishDrag(e, false)}
         onPointerCancel={(e) => finishDrag(e, true)}
         onKeyDown={(e) => {

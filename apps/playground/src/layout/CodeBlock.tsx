@@ -183,6 +183,7 @@ export function CodeBlock({
       )}
       <div
         className="m3e-code-surface__scroll"
+        tabIndex={0}
         style={maxHeight !== undefined ? { maxHeight } : undefined}
       >
         {preElement}

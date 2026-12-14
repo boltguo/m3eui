@@ -4,7 +4,7 @@ import * as React from "react";
 import { Tabs as BaseTabs } from "@base-ui/react/tabs";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { usePressHoldState } from "../../hooks/useM3ESpring.js";
-import { assignRef } from "../../internal/assignRef.js";
+import { useMergedRef } from "../../internal/useMergedRef.js";
 import { useIsoLayoutEffect } from "../../internal/useIsoLayoutEffect.js";
 import { useM3ERipple } from "../../internal/ripple.js";
 
@@ -128,6 +128,7 @@ export const TabsList = React.forwardRef<HTMLDivElement, M3ETabsListProps>(
     React.useContext(TabsContext);
   const resolvedScrollable = scrollable ?? contextScrollable;
   const listRef = React.useRef<HTMLDivElement | null>(null);
+  const mergedListRef = useMergedRef(listRef, ref);
 
   useIsoLayoutEffect(() => {
     const listEl = listRef.current;
@@ -198,10 +199,7 @@ export const TabsList = React.forwardRef<HTMLDivElement, M3ETabsListProps>(
   return (
     <BaseTabs.List
       {...rest}
-      ref={(node) => {
-        listRef.current = node;
-        assignRef(ref, node);
-      }}
+      ref={mergedListRef}
       activateOnFocus={activateOnFocus}
       loopFocus={loopFocus}
       aria-label={ariaLabel}

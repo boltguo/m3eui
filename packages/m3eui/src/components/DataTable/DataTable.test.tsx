@@ -1,5 +1,6 @@
+import { Switch } from "../Switch/Switch.js";
 import { act } from "react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { PausedWrapper, setupDomTest } from "../../__tests__/domHarness.js";
 import { M3EProvider } from "../../context/M3EProvider.js";
 import { jaJPMessages } from "../../i18n/index.js";
@@ -7,6 +8,42 @@ import { DataTable } from "./DataTable.js";
 
 describe("DataTable", () => {
   const dom = setupDomTest();
+
+  it("isolates row actions from interactive cells and skips unchanged rows on selection", () => {
+    const click = vi.fn();
+    const cell = vi.fn((id: string) => (
+      <>
+        <Switch aria-label={id} />
+        <span contentEditable />
+      </>
+    ));
+    const selection = vi.fn();
+    act(() => dom.root.render(
+      <PausedWrapper>
+        <DataTable
+          caption="Plans"
+          rows={["a", "b"]}
+          getRowKey={(id) => id}
+          columns={[{ id: "active", header: "Active", cell }]}
+          onRowClick={click}
+          selectable
+          onSelectedRowKeysChange={selection}
+        />
+      </PausedWrapper>,
+    ));
+    const rows = dom.container.querySelectorAll("tbody tr");
+    act(() => {
+      rows[0]!.querySelector<HTMLElement>('[role="switch"]')!.click();
+      rows[0]!.querySelector<HTMLElement>("[contenteditable]")!.click();
+    });
+    expect(click).not.toHaveBeenCalled();
+    cell.mockClear();
+    act(() => rows[0]!.querySelector<HTMLElement>('[role="checkbox"]')!.click());
+    expect(cell).toHaveBeenCalledTimes(1);
+    expect(cell).toHaveBeenCalledWith("a", 0);
+    act(() => rows[1]!.querySelector<HTMLElement>('[role="checkbox"]')!.click());
+    expect(selection).toHaveBeenLastCalledWith(["a", "b"]);
+  });
 
   it("manages DataTable aria-sort strictly on active column and localizes status announcements", () => {
     const rows = [

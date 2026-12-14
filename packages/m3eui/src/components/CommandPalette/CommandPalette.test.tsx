@@ -1,10 +1,30 @@
 import { act } from "react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { PausedWrapper, setupDomTest } from "../../__tests__/domHarness.js";
 import { CommandPalette } from "./CommandPalette.js";
 
 describe("CommandPalette", () => {
   const dom = setupDomTest();
+
+  it("ignores repeated, composing and canceled shortcuts", () => {
+    const onOpenChange = vi.fn();
+    act(() => dom.root.render(
+      <PausedWrapper>
+        <CommandPalette enableShortcut open={false} onOpenChange={onOpenChange} />
+      </PausedWrapper>,
+    ));
+    const shortcut = (init: KeyboardEventInit = {}) =>
+      new KeyboardEvent("keydown", { ctrlKey: true, key: "k", cancelable: true, ...init });
+    const canceled = shortcut();
+    canceled.preventDefault();
+    act(() => {
+      window.dispatchEvent(canceled);
+      window.dispatchEvent(shortcut({ repeat: true }));
+      window.dispatchEvent(shortcut({ isComposing: true }));
+      window.dispatchEvent(shortcut());
+    });
+    expect(onOpenChange.mock.calls).toEqual([[true]]);
+  });
 
   it("renders groups, Kbd shortcuts, and triggers onSelect on item click", () => {
     let ranCommand = "";

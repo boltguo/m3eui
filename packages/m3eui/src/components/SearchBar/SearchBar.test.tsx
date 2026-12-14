@@ -1,6 +1,6 @@
 import * as React from "react";
 import { act } from "react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { PausedWrapper, setupDomTest } from "../../__tests__/domHarness.js";
 import { M3EProvider } from "../../context/M3EProvider.js";
 import {
@@ -12,6 +12,24 @@ import { SearchBar, SearchView } from "./SearchBar.js";
 
 describe("SearchBar & SearchView", () => {
   const dom = setupDomTest();
+
+  it("respects consumer cancellation of Enter", () => {
+    const submit = vi.fn();
+    act(() => dom.root.render(
+      <PausedWrapper>
+        <SearchBar defaultValue="query" onKeyDown={(e) => e.preventDefault()} onSearchSubmit={submit} />
+      </PausedWrapper>,
+    ));
+    const form = dom.container.querySelector("form")!;
+    const request = vi.spyOn(form, "requestSubmit");
+    act(() => {
+      form.querySelector("input")!.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }),
+      );
+    });
+    expect(request).not.toHaveBeenCalled();
+    expect(submit).not.toHaveBeenCalled();
+  });
 
   it("renders clear button in SearchBar and primary language subtag placeholder fallbacks", () => {
     act(() => {

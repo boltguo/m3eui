@@ -17,7 +17,7 @@ import {
   FieldErrorIconSvg,
   useFieldsetDisabled,
 } from "../../internal/fieldOutline.js";
-import { assignRef } from "../../internal/assignRef.js";
+import { useMergedRef } from "../../internal/useMergedRef.js";
 import { mergeInteractionHandlers, useM3ERipple } from "../../internal/ripple.js";
 
 export interface M3ENumberFieldProps
@@ -115,6 +115,7 @@ export const NumberField = React.forwardRef<
   const generatedId = React.useId();
   const inputId = id ?? generatedId;
   const inputRef = React.useRef<HTMLInputElement | null>(null);
+  const mergedInputRef = useMergedRef(inputRef, forwardedRef);
   const defaultValRef = React.useRef<number | null>(defaultValue ?? null);
   defaultValRef.current = defaultValue ?? null;
 
@@ -239,12 +240,7 @@ export const NumberField = React.forwardRef<
 
         <BaseNumberField.Input
           {...rest}
-          ref={(node) => {
-            const inputNode =
-              node instanceof HTMLInputElement ? node : null;
-            inputRef.current = inputNode;
-            assignRef(forwardedRef, inputNode);
-          }}
+          ref={mergedInputRef}
           aria-label={!label ? ariaLabel : undefined}
           className="m3e-number-field__input"
           style={{

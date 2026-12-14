@@ -219,10 +219,18 @@ const RTL_GLYPH_STYLE: React.CSSProperties = {
   scale: "-1 1",
 };
 
+const subscribe = () => () => {};
+
+export function useClientToday() {
+  const [today] = React.useState(getTodayPlainDate);
+  return React.useSyncExternalStore(subscribe, () => today, () => null);
+}
+
 export function DateCalendar({
   containerRef,
   range = false,
   header,
+  today,
   initialDate,
   anchorIso,
   resetCount = 0,
@@ -241,6 +249,7 @@ export function DateCalendar({
   readonly containerRef?: React.Ref<HTMLDivElement>;
   readonly range?: boolean;
   readonly header: React.ReactNode;
+  readonly today: ParsedPlainDate | null;
   readonly initialDate: ParsedPlainDate;
   readonly anchorIso?: string;
   readonly resetCount?: number;
@@ -262,7 +271,6 @@ export function DateCalendar({
     () => getLocalizedWeekdays(locale, resolvedFirstDay),
     [locale, resolvedFirstDay],
   );
-  const today = React.useMemo(() => getTodayPlainDate(), []);
 
   const [viewYear, setViewYear] = React.useState<number>(initialDate.year);
   const [viewMonth, setViewMonth] = React.useState<number>(initialDate.month);
@@ -702,7 +710,7 @@ export function DateCalendar({
                     isRangeStart={isStart && isInRange}
                     isRangeEnd={isEnd && isInRange}
                     isToday={
-                      viewYear === today.year &&
+                      viewYear === today?.year &&
                       viewMonth === today.month &&
                       d === today.day
                     }

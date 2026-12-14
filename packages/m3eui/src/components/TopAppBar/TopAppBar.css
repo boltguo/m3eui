@@ -70,6 +70,11 @@
   padding-bottom: 8px;
 }
 
+.m3e-top-app-bar__inline-titles[aria-hidden],
+.m3e-top-app-bar__expanded-row[aria-hidden] {
+  visibility: hidden;
+}
+
 .m3e-top-app-bar__title {
   font-weight: 650;
   line-height: 1.24;

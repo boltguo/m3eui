@@ -18,7 +18,7 @@ import {
   CircularWavyProgressIndicator,
   LinearWavyProgressIndicator,
 } from "../../internal/wavyProgress.js";
-import { assignRef } from "../../internal/assignRef.js";
+import { useMergedRef } from "../../internal/useMergedRef.js";
 
 const CIRCULAR_INDETERMINATE_DURATION_MS = 6000;
 const CIRCULAR_STEP_DURATION_MS = 1500;
@@ -548,6 +548,7 @@ const FlatCircularProgressIndicator = React.forwardRef<
   const center = spec.size / 2;
   const indetGroupRef = React.useRef<SVGGElement | null>(null);
   const rootRef = React.useRef<HTMLDivElement | null>(null);
+  const mergedRootRef = useMergedRef(rootRef, ref);
   const offscreen = useOffscreen(rootRef, isIndet);
   const isPaused = pausedByOwner || offscreen;
   const indetTrackRef = React.useRef<SVGCircleElement | null>(null);
@@ -713,10 +714,7 @@ const FlatCircularProgressIndicator = React.forwardRef<
   return (
     <BaseProgress.Root
       {...rest}
-      ref={(node) => {
-        rootRef.current = node;
-        assignRef(ref, node);
-      }}
+      ref={mergedRootRef}
       id={id}
       value={isIndet ? null : Math.round(clamped)}
       min={0}

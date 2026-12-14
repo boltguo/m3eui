@@ -11,7 +11,7 @@ import {
 } from "../tokens/topology.js";
 import { useM3ERuntime } from "../context/M3EContext.js";
 import { useIsoLayoutEffect } from "../internal/useIsoLayoutEffect.js";
-import { assignRef } from "../internal/assignRef.js";
+import { useMergedRef } from "../internal/useMergedRef.js";
 
 type SpringFrameSubscriber = (dtSec: number) => boolean;
 
@@ -262,15 +262,15 @@ export function useM3ECornerSpringRef<T extends HTMLElement = HTMLElement>(
     }
   });
 
+  const setRef = useMergedRef(nodeRef, forwardedRef);
   const mergedRef = React.useCallback(
     (node: T | null) => {
-      nodeRef.current = node;
       if (node) {
         node.style.borderRadius = formatCornersBorderRadius(currentRef.current);
       }
-      assignRef(forwardedRef, node);
+      setRef(node);
     },
-    [forwardedRef],
+    [setRef],
   );
 
   return {

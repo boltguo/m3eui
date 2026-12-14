@@ -12,7 +12,7 @@ import { useM3ERuntime } from "../../context/M3EContext.js";
 import { useM3EScalarSpringEffect } from "../../hooks/useM3ESpring.js";
 import { formatLocalizedNumber } from "../../i18n/index.js";
 import { useFieldsetDisabled } from "../../internal/fieldOutline.js";
-import { FormFieldScope } from "../../internal/formField.js";
+import { FormFieldScope, useFormReset } from "../../internal/formField.js";
 import { useIsoLayoutEffect } from "../../internal/useIsoLayoutEffect.js";
 
 export type SliderValue = number | readonly [number, number];
@@ -270,6 +270,11 @@ function SliderInner<Value extends SliderValue = number>(
   const [keyBubbleIdx, setKeyBubbleIdx] = React.useState<number | null>(null);
   const keyBubbleTimerRef = React.useRef<number | null>(null);
   const trackRef = React.useRef<HTMLDivElement | null>(null);
+  useFormReset(
+    trackRef,
+    () => setUncontrolledValues(normalizeValues(defaultValue, defaultAnchorValue)),
+    controlledValue === undefined,
+  );
   const [trackLengthPx, setTrackLengthPx] = React.useState<number>(240);
 
   const values = (

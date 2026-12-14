@@ -13,7 +13,6 @@ import {
 import { formatLocalizedInteger, formatLocalizedNumber } from "../../i18n/index.js";
 import { IconButton } from "../IconButton/IconButton.js";
 import { LinearProgressIndicator } from "../ProgressIndicator/ProgressIndicator.js";
-import { assignRef } from "../../internal/assignRef.js";
 import { FieldErrorIconSvg, useFieldsetDisabled } from "../../internal/fieldOutline.js";
 import { CloseIcon } from "../../internal/icons.js";
 
@@ -149,6 +148,7 @@ export const FileUploadDropzone = React.forwardRef<
   const { ref, borderRadiusCss } = useM3ECornerSpringRef<HTMLDivElement>(
     [targetRadius, targetRadius, targetRadius, targetRadius],
     "fastSpatial",
+    forwardedRef,
   );
 
   return (
@@ -184,19 +184,15 @@ export const FileUploadDropzone = React.forwardRef<
             }
           },
           onClick: (e) => {
-            if (isDisabled) return;
-            if (e.target !== inputRef.current) {
-              inputRef.current?.click();
-            }
+            if (isDisabled || e.defaultPrevented) return;
+            if (e.target instanceof Element && e.target.closest("label")) return;
+            inputRef.current?.click();
           },
           ...pressHandlers,
         },
         rest,
       )}
-      ref={(node) => {
-        ref(node);
-        assignRef(forwardedRef, node);
-      }}
+      ref={ref}
       className={
         className ? `m3e-dropzone ${className}` : "m3e-dropzone"
       }
@@ -213,6 +209,7 @@ export const FileUploadDropzone = React.forwardRef<
         ref={inputRef}
         id={inputId}
         type="file"
+        onClick={(e) => e.stopPropagation()}
         accept={accept}
         multiple={multiple}
         disabled={isDisabled}
@@ -231,7 +228,7 @@ export const FileUploadDropzone = React.forwardRef<
         <UploadCloudSvg />
       </span>
 
-      <label htmlFor={inputId} className="m3e-dropzone__prompt" onClick={(e) => e.stopPropagation()}>
+      <label htmlFor={inputId} className="m3e-dropzone__prompt">
         {label ?? (
           <>
             <span>{t("fileUpload.dropPrompt")} </span>

@@ -9,6 +9,7 @@ import {
 } from "../../tokens/topology.js";
 import { useM3EScalarSpringEffect, usePressHoldState } from "../../hooks/useM3ESpring.js";
 import { FieldsetDisabledContext, useFieldsetDisabled } from "../../internal/fieldOutline.js";
+import { useMergedRef } from "../../internal/useMergedRef.js";
 import { FormFieldScope, joinIds, useFormReset } from "../../internal/formField.js";
 import { mergeInteractionHandlers, useM3ERipple } from "../../internal/ripple.js";
 
@@ -98,6 +99,7 @@ function CheckGlyph({
     applyGlyph();
   });
 
+  if (!active && drawRef.current <= 0) return null;
   const initial = computeCheckPath(drawRef.current, gravRef.current);
 
   return (
@@ -153,17 +155,7 @@ export const Checkbox = React.forwardRef<HTMLElement, M3ECheckboxProps>(
     const [resetKey, setResetKey] = React.useState(0);
     const inputRef = React.useRef<HTMLInputElement | null>(null);
     const boxRef = React.useRef<HTMLElement | null>(null);
-    const setBoxRef = React.useCallback(
-      (node: HTMLElement | null) => {
-        boxRef.current = node;
-        if (typeof ref === "function") {
-          ref(node);
-        } else if (ref) {
-          ref.current = node;
-        }
-      },
-      [ref],
-    );
+    const setBoxRef = useMergedRef(boxRef, ref);
     useFormReset(inputRef, () => setResetKey((k) => k + 1), checked === undefined);
     const { isPressed, pressHandlers } = usePressHoldState(isDisabled || readOnly);
     const { rippleRef, rippleHandlers } = useM3ERipple(isDisabled || readOnly, {
@@ -186,51 +178,48 @@ export const Checkbox = React.forwardRef<HTMLElement, M3ECheckboxProps>(
 
     const boxNode = (
       <FormFieldScope name={parent ? undefined : name} disabled={isDisabled}>
-      <BaseCheckbox.Root
-        ref={setBoxRef}
-        id={id}
-        name={name}
-        value={value}
-        key={resetKey}
-        parent={parent}
-        inputRef={inputRef}
-        checked={checked}
-        defaultChecked={defaultChecked}
-        indeterminate={indeterminate}
-        disabled={isDisabled}
-        readOnly={readOnly}
-        required={required}
-        aria-label={ariaLabel}
-        aria-describedby={joinIds(ariaDescribedBy, label && description ? descriptionId : undefined)}
-        onCheckedChange={(next) => onCheckedChange?.(next)}
-        className={
-          !label && className
-            ? `m3e-checkbox m3e-checkbox__control ${className}`
-            : "m3e-checkbox m3e-checkbox__control"
-        }
-        data-pressed={isPressed ? "" : undefined}
-        style={{
-          width: `${CHECKBOX_TOKENS.boxSize}px`,
-          height: `${CHECKBOX_TOKENS.boxSize}px`,
-          borderRadius: `${Math.max(2, cornerRadiusRef.current).toFixed(1)}px`,
-          ...(!label ? style : undefined),
-        }}
-        {...mergeProps<"span">(
-          (!label ? mergedInteractionHandlers : undefined) as React.ComponentProps<"span">,
-          rest,
-        )}
-      >
-        <span ref={rippleRef} className="m3e-checkbox__halo m3e-ripple" aria-hidden="true" />
-        <BaseCheckbox.Indicator
-          keepMounted
-          className="m3e-checkbox__indicator"
+        <BaseCheckbox.Root
+          ref={setBoxRef}
+          id={id}
+          name={name}
+          value={value}
+          key={resetKey}
+          parent={parent}
+          inputRef={inputRef}
+          checked={checked}
+          defaultChecked={defaultChecked}
+          indeterminate={indeterminate}
+          disabled={isDisabled}
+          readOnly={readOnly}
+          required={required}
+          aria-label={ariaLabel}
+          aria-describedby={joinIds(ariaDescribedBy, label && description ? descriptionId : undefined)}
+          onCheckedChange={(next) => onCheckedChange?.(next)}
+          className={
+            !label && className
+              ? `m3e-checkbox m3e-checkbox__control ${className}`
+              : "m3e-checkbox m3e-checkbox__control"
+          }
+          data-pressed={isPressed ? "" : undefined}
+          style={{
+            width: `${CHECKBOX_TOKENS.boxSize}px`,
+            height: `${CHECKBOX_TOKENS.boxSize}px`,
+            borderRadius: `${Math.max(2, cornerRadiusRef.current).toFixed(1)}px`,
+            ...(!label ? style : undefined),
+          }}
+          {...mergeProps<"span">(
+            (!label ? mergedInteractionHandlers : undefined) as React.ComponentProps<"span">,
+            rest,
+          )}
           render={(props, state) => (
             <span {...props}>
-              <CheckGlyph checked={state.checked} indeterminate={state.indeterminate} />
+              <span ref={rippleRef} className="m3e-checkbox__halo m3e-ripple" aria-hidden="true" />
+              <span className="m3e-checkbox__indicator">
+                <CheckGlyph checked={state.checked} indeterminate={state.indeterminate} />
+              </span>
             </span>
           )}
         />
-      </BaseCheckbox.Root>
       </FormFieldScope>
     );
 

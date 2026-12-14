@@ -799,8 +799,8 @@ function TopAppBarFlexibleDemo() {
           collapsedFraction={fraction / 100}
           title={copy({ zh: "Large Flexible 沉浸顶栏", en: "Large Flexible Hero Bar" })}
           subtitle={copy({
-            zh: "148px 展开高度，折叠超过 0.72 阈值时自动收拢至顶行",
-            en: "148px expanded height that reflows inline once collapsedFraction crosses 0.72",
+            zh: "折叠一半时移至顶行",
+            en: "Moves inline at half collapse",
           })}
           navigationIcon={
             <IconButton icon={<MenuHamburgerGlyph />} aria-label="Menu" />
@@ -2466,8 +2466,8 @@ export const NAVIGATION_COMPONENT_DOCS: readonly ComponentDocSpec[] = [
           en: "Interactive flexible scroll collapse",
         },
         description: {
-          zh: "拖动滑块改变 0–1 的 collapsedFraction，观测高度、字号、副标题透明度与单双行重排的实时弹簧过渡。",
-          en: "Scrub collapsedFraction from 0 to 1 to inspect spring-smoothed height, title scale, subtitle fade, and single-row reflow.",
+          zh: "拖动滑块预览高度、字号和标题布局的变化。",
+          en: "Adjust collapsedFraction to preview height, type size, and title layout.",
         },
         code: `<TopAppBar
   variant="medium-flexible"
@@ -2538,8 +2538,8 @@ export const NAVIGATION_COMPONENT_DOCS: readonly ComponentDocSpec[] = [
             name: "subtitle",
             type: "React.ReactNode",
             description: {
-              zh: "可选副标题，在 flexible 模式下随折叠比例渐隐。",
-              en: "Optional subtitle that fades out smoothly as flexible variants collapse.",
+              zh: "标题下方的可选副标题。",
+              en: "Optional text below the title.",
             },
           },
           {

@@ -7,7 +7,7 @@ import {
 } from "../../tokens/topology.js";
 import { useM3EI18n } from "../../context/M3EContext.js";
 import { useM3EScalarSpringEffect, usePressHoldState } from "../../hooks/useM3ESpring.js";
-import { assignRef } from "../../internal/assignRef.js";
+import { useMergedRef } from "../../internal/useMergedRef.js";
 import { CheckIcon } from "../../internal/icons.js";
 import { mergeInteractionHandlers, useM3ERipple } from "../../internal/ripple.js";
 
@@ -92,6 +92,7 @@ export const CopyButton = React.forwardRef<HTMLButtonElement, M3ECopyButtonProps
   );
 
   const btnRef = React.useRef<HTMLButtonElement | null>(null);
+  const mergedBtnRef = useMergedRef(btnRef, ref);
   const restRadius = KBD_SNIPPET_TOKENS.copyButtonSize / 2;
   const [initRadius] = React.useState(restRadius);
   useM3EScalarSpringEffect(
@@ -144,10 +145,7 @@ export const CopyButton = React.forwardRef<HTMLButtonElement, M3ECopyButtonProps
           rest as React.ComponentPropsWithRef<"button">,
           { onClick: () => void handleCopy() },
         )}
-        ref={(node) => {
-          btnRef.current = node;
-          assignRef(ref, node);
-        }}
+        ref={mergedBtnRef}
         type="button"
         disabled={disabled}
         aria-label={activeAriaLabel}

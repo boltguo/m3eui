@@ -8,6 +8,26 @@ import { TimePicker, TimePickerField } from "./TimePicker.js";
 describe("TimePicker & TimePickerField", () => {
   const dom = setupDomTest();
 
+  it("reports each dial value once through a controlled pointer gesture", () => {
+    const change = vi.fn();
+    act(() => dom.root.render(
+      <PausedWrapper locale="en-US">
+        <TimePicker value="09:30" use24Hour={false} onValueChange={change} />
+      </PausedWrapper>,
+    ));
+    const dial = dom.container.querySelector('[role="slider"]')!;
+    expect(dial.querySelector("button")).toBeNull();
+    expect(dom.container.querySelector(".m3e-time-picker__field-chip")?.getAttribute("aria-label")).toContain("09");
+    const init = { pointerId: 1, bubbles: true, clientX: 100, clientY: 0 };
+    act(() => {
+      dial.dispatchEvent(new PointerEvent("pointerdown", init));
+      dial.dispatchEvent(new PointerEvent("pointermove", init));
+      dial.dispatchEvent(new PointerEvent("pointerup", init));
+    });
+    expect(change.mock.calls).toEqual([["03:30"]]);
+    expect(dial.getAttribute("aria-valuemax")).toBe("59");
+  });
+
   it("localizes 12h AM/PM periods, switches dial vs keyboard mode, and applies CLDR hourCycle", () => {
     act(() => {
       dom.root.render(
@@ -61,13 +81,13 @@ describe("TimePicker & TimePickerField", () => {
     const arScope = dom.container.querySelector('[data-testid="ar-scope"] .m3e-scope');
     const zhScope = dom.container.querySelector('[data-testid="zh-scope"] .m3e-scope');
     expect(
-      arScope?.querySelectorAll('.m3e-time-picker__dial button.m3e-time-picker__dial-num').length,
+      arScope?.querySelectorAll('.m3e-time-picker__dial > .m3e-time-picker__dial-num').length,
     ).toBe(12);
     expect(
       arScope?.querySelector(".m3e-time-picker__digits-ltr")?.getAttribute("dir"),
     ).toBe("ltr");
     expect(
-      zhScope?.querySelectorAll('.m3e-time-picker__dial button.m3e-time-picker__dial-num').length,
+      zhScope?.querySelectorAll('.m3e-time-picker__dial > .m3e-time-picker__dial-num').length,
     ).toBe(24);
   });
 

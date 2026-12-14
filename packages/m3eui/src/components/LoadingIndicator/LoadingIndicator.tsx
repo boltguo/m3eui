@@ -13,7 +13,7 @@ import {
   interpolateMorphCubics,
 } from "../../tokens/shapes.js";
 import { useM3ERuntime } from "../../context/M3EContext.js";
-import { assignRef } from "../../internal/assignRef.js";
+import { useMergedRef } from "../../internal/useMergedRef.js";
 import { useOffscreen } from "../../internal/useOffscreen.js";
 import { subscribeSpringFrame } from "../../hooks/useM3ESpring.js";
 
@@ -51,6 +51,7 @@ export const LoadingIndicator = React.forwardRef<HTMLDivElement, LoadingIndicato
   const resolvedAriaLabel = ariaLabel ?? t("loading.label");
   const isDeterminate = typeof determinateProgress === "number";
   const rootRef = React.useRef<HTMLDivElement | null>(null);
+  const mergedRootRef = useMergedRef(rootRef, ref);
   const offscreen = useOffscreen(rootRef, !isDeterminate);
   const isPaused = (pausedProp ?? contextPaused) || offscreen;
   const resolvedSequence =
@@ -161,10 +162,7 @@ export const LoadingIndicator = React.forwardRef<HTMLDivElement, LoadingIndicato
   return (
     <div
       {...rest}
-      ref={(node) => {
-        rootRef.current = node;
-        assignRef(ref, node);
-      }}
+      ref={mergedRootRef}
       role="progressbar"
       aria-label={resolvedAriaLabel}
       aria-valuemin={isDeterminate ? 0 : undefined}

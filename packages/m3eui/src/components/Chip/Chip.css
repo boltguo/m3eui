@@ -94,7 +94,8 @@
 }
 
 .m3e-chip:is(:disabled, [data-disabled]) {
-  opacity: 0.38;
+  color: var(--m3e-color-on-surface-variant);
+  background-color: var(--m3e-color-surface-container-low);
   cursor: not-allowed;
   box-shadow: none;
 }
@@ -361,9 +362,15 @@
 
 .m3e-chip-status[data-disabled],
 .m3e-chip-status:disabled {
-  opacity: 0.38;
+  color: var(--m3e-color-on-surface-variant);
+  background-color: var(--m3e-color-surface-container-low);
   cursor: not-allowed;
   box-shadow: none;
+}
+
+.m3e-chip-status[data-disabled] .m3e-chip-status__icon,
+.m3e-chip[data-disabled] .m3e-chip__icon {
+  opacity: 0.38;
 }
 
 .m3e-chip-status__dot {

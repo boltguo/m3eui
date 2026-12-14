@@ -7,6 +7,25 @@ import { DragHandle } from "./DragHandle.js";
 describe("DragHandle", () => {
   const dom = setupDomTest();
 
+  it("respects canceled pointer starts and forwards capture loss", () => {
+    const change = vi.fn();
+    const lost = vi.fn();
+    act(() => dom.root.render(
+      <M3EProvider syncDocumentRoot={false}>
+        <DragHandle onPointerDown={(e) => e.preventDefault()} onValueChange={change} onLostPointerCapture={lost} />
+      </M3EProvider>,
+    ));
+    const handle = dom.container.querySelector('[role="separator"]')!;
+    const init = { pointerId: 1, bubbles: true, cancelable: true };
+    act(() => {
+      handle.dispatchEvent(new PointerEvent("pointerdown", init));
+      handle.dispatchEvent(new PointerEvent("pointermove", { ...init, clientX: 80 }));
+      handle.dispatchEvent(new PointerEvent("lostpointercapture", init));
+    });
+    expect(change).not.toHaveBeenCalled();
+    expect(lost).toHaveBeenCalledTimes(1);
+  });
+
   it("handles RTL keyboard inversion and cleans up active/dragging on pointercancel", () => {
     const onSplitChange = vi.fn();
 

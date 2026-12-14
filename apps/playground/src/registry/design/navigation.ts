@@ -719,11 +719,7 @@ export const NAVIGATION_DESIGN_SPECS: Readonly<Record<string, ComponentDesignSpe
     inspirationAndRationale: [
       {
         title: "Continuous Flexible Collapse & Title Scale Interpolation",
-        body: "Material 3 Expressive replaces legacy static Medium/Large bars with MediumFlexible (112px → 64px) and LargeFlexible (148px → 64px) bars supporting optional subtitles. As collapsedFraction t ∈ [0, 1] advances (smoothed via fastSpatial), resolveTopAppBarGeometry continuously interpolates container height, title font size (24/28px → 20px), and subtitle fade-out.",
-      },
-      {
-        title: "Choreographed Subtitle Fade Before Two-Row Reflow (t = 0.72)",
-        body: "In flexible variants, subtitleOpacity = max(0, 1 - 1.4 × t) reaches 0 at t ≈ 0.714 — immediately before isTwoRow flips from expanded bottom-row layout to compact inline top-row layout at t = 0.72 — preventing multi-line overlap during rapid scroll.",
+        body: "Flexible bars interpolate height and title size. At half collapse, the title and subtitle move into the top row.",
       },
       {
         title: "Tonal Scroll Elevation Over Drop Shadows",
@@ -734,42 +730,42 @@ export const NAVIGATION_DESIGN_SPECS: Readonly<Record<string, ComponentDesignSpe
       {
         id: "top-app-bar-variant-specs",
         title: "TopAppBar Four-Variant Interpolation Matrix (TOP_APP_BAR_SPECS)",
-        caption: "Exact output of resolveTopAppBarGeometry for t = collapsedFraction ∈ [0, 1]",
+        caption: "Expanded heights without and with a subtitle, in pixels",
         columns: [
           "Variant",
           "Expanded Height (t = 0)",
           "Collapsed Height (t = 1)",
           "Title Font Scale (t = 0 → 1)",
-          "Row Topology & Subtitle Fade",
+          "Title Layout",
         ],
         rows: [
           [
             "small",
             "64",
             "64",
-            "20px fixed",
+            "22px fixed",
             "Single inline row (16px horizontal padding); elevated when scrolled",
           ],
           [
             "center-aligned",
             "64",
             "64",
-            "20px fixed",
+            "22px fixed",
             "Single inline row with centered title/subtitle group",
           ],
           [
             "medium-flexible",
-            "112",
+            "112 / 136",
             "64",
-            "24px → 20px",
-            "Two-row for t < 0.72; subtitleOpacity = max(0, 1 - 1.4t); elevated for t > 0.08",
+            "28px → 22px",
+            "Inline at 50% collapse",
           ],
           [
             "large-flexible",
-            "148",
+            "120 / 152",
             "64",
-            "28px → 20px",
-            "Two-row for t < 0.72; subtitleOpacity = max(0, 1 - 1.4t); elevated for t > 0.08",
+            "36px → 22px",
+            "Inline at 50% collapse",
           ],
         ],
       },

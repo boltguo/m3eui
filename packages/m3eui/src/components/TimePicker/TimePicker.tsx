@@ -22,7 +22,7 @@ import {
   FieldTrigger,
   PickerFieldFrame,
 } from "../../internal/pickerField.js";
-import { assignRef } from "../../internal/assignRef.js";
+import { useMergedRef } from "../../internal/useMergedRef.js";
 import { joinIds, useFormReset } from "../../internal/formField.js";
 import { ClockIcon } from "../../internal/icons.js";
 import { useAdaptivePositionMethod } from "../../internal/positionMethod.js";
@@ -102,7 +102,7 @@ function TimeSegmentChip({
     <button
       ref={btnRef}
       type="button"
-      aria-label={label}
+      aria-label={`${label} ${valueText}`}
       aria-pressed={active}
       onClick={onClick}
       className="m3e-time-picker__field-chip"
@@ -214,6 +214,7 @@ export const TimePicker = React.forwardRef<HTMLDivElement, M3ETimePickerProps>(f
   const [uncontrolledTime, setUncontrolledTime] =
     React.useState<string>(defaultValue);
   const rootRef = React.useRef<HTMLDivElement | null>(null);
+  const mergedRootRef = useMergedRef(rootRef, ref);
   useFormReset(
     rootRef,
     () => setUncontrolledTime(defaultValue),
@@ -336,16 +337,12 @@ export const TimePicker = React.forwardRef<HTMLDivElement, M3ETimePickerProps>(f
   const bobY = Math.sin(rad) * radiusRef.current;
 
   const dialRef = React.useRef<HTMLDivElement | null>(null);
-  const scrubbingRef = React.useRef<boolean>(false);
-  const pointerHandledRef = React.useRef<boolean>(false);
+  const dragRef = React.useRef<{ pointerId: number; value: number } | null>(null);
 
-  const pickFromDialPointer = (
-    clientX: number,
-    clientY: number,
-    advanceToMinute: boolean,
-  ) => {
-    const el = dialRef.current;
-    if (!el) return;
+  const pickFromDialPointer = (event: React.PointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    const { clientX, clientY, currentTarget: el } = event;
     const rect = el.getBoundingClientRect();
     const cx = rect.left + rect.width / 2;
     const cy = rect.top + rect.height / 2;
@@ -357,42 +354,48 @@ export const TimePicker = React.forwardRef<HTMLDivElement, M3ETimePickerProps>(f
     let deg = (Math.atan2(dy, dx) * 180) / Math.PI + 90;
     if (deg < 0) deg += 360;
 
-    if (selectionMode === "minute") {
-      const pickedMin = Math.round(deg / 6) % 60;
-      commitTime(hour24, pickedMin);
-    } else {
-      const step12 = Math.round(deg / 30) % 12;
-      if (use24Hour) {
-        const innerThreshold =
-          (TIME_PICKER_TOKENS.outerRingRadius +
-            TIME_PICKER_TOKENS.innerRingRadius) /
-          2;
-        const pickedInner = dist < innerThreshold;
-        const nextH = pickedInner ? step12 + 12 : step12;
-        commitTime(nextH, minute);
-      } else {
-        const nextH = isPm ? step12 + 12 : step12;
-        commitTime(nextH, minute);
-      }
-      if (advanceToMinute) {
-        setSelectionMode("minute");
-      }
+    const isHour = selectionMode === "hour";
+    const innerRadius = (TIME_PICKER_TOKENS.outerRingRadius + TIME_PICKER_TOKENS.innerRingRadius) / 2;
+    const secondHalf = use24Hour ? dist < innerRadius : isPm;
+    const next = isHour
+      ? (Math.round(deg / 30) % 12) + (secondHalf ? 12 : 0)
+      : Math.round(deg / 6) % 60;
+    if (next !== drag.value) {
+      drag.value = next;
+      if (isHour) commitTime(next, minute);
+      else commitTime(hour24, next);
     }
+    if (isHour && event.type === "pointerup") setSelectionMode("minute");
   };
 
-  const outerHours = use24Hour
-    ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
-    : [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
-  const innerHours = [12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23];
-  const dialMinutes = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55];
+  const renderDialNumbers = (overlay: boolean) => {
+    const hours = selectionMode === "hour";
+    return Array.from({ length: hours && use24Hour ? 24 : 12 }, (_, index) => {
+      const inner = index >= 12;
+      const radius = inner ? TIME_PICKER_TOKENS.innerRingRadius : TIME_PICKER_TOKENS.outerRingRadius;
+      const angle = ((index * 30 - 90) * Math.PI) / 180;
+      const value = hours ? index : index * 5;
+      const selected = hours ? (use24Hour ? hour24 : hour24 % 12) === value : minute === value;
+      return (
+        <span
+          key={index}
+          aria-hidden="true"
+          className={`m3e-time-picker__dial-num${inner ? " m3e-time-picker__dial-num--inner" : ""}${overlay ? " m3e-time-picker__dial-num--overlay" : ""}`}
+          data-selected={!overlay && selected ? "" : undefined}
+          style={{
+            translate: `${(Math.cos(angle) * radius).toFixed(1)}px ${(Math.sin(angle) * radius).toFixed(1)}px`,
+          }}
+        >
+          {hours && !use24Hour ? value || 12 : String(value).padStart(2, "0")}
+        </span>
+      );
+    });
+  };
 
   return (
     <div
       {...rest}
-      ref={(node) => {
-        rootRef.current = node;
-        assignRef(ref, node);
-      }}
+      ref={mergedRootRef}
       className={className ? `m3e-time-picker ${className}` : "m3e-time-picker"}
       data-variant={variant !== "standard" ? variant : undefined}
       style={{
@@ -725,34 +728,25 @@ export const TimePicker = React.forwardRef<HTMLDivElement, M3ETimePickerProps>(f
               }
             }}
             onPointerDown={(e) => {
-              if (e.button !== 0) return;
-              pointerHandledRef.current = false;
-              scrubbingRef.current = true;
+              if (e.button !== 0 || dragRef.current) return;
+              dragRef.current = {
+                pointerId: e.pointerId,
+                value: selectionMode === "hour" ? hour24 : minute,
+              };
               e.currentTarget.setPointerCapture?.(e.pointerId);
-              pickFromDialPointer(e.clientX, e.clientY, false);
+              pickFromDialPointer(e);
             }}
-            onPointerMove={(e) => {
-              if (!scrubbingRef.current) return;
-              pickFromDialPointer(e.clientX, e.clientY, false);
-            }}
+            onPointerMove={pickFromDialPointer}
             onPointerUp={(e) => {
-              if (!scrubbingRef.current) return;
-              scrubbingRef.current = false;
-              pointerHandledRef.current = true;
-              if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
-                e.currentTarget.releasePointerCapture(e.pointerId);
-              }
-              pickFromDialPointer(e.clientX, e.clientY, true);
-              queueMicrotask(() => {
-                pointerHandledRef.current = false;
-              });
+              if (dragRef.current?.pointerId !== e.pointerId) return;
+              pickFromDialPointer(e);
+              dragRef.current = null;
             }}
             onPointerCancel={(e) => {
-              scrubbingRef.current = false;
-              pointerHandledRef.current = false;
-              if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
-                e.currentTarget.releasePointerCapture(e.pointerId);
-              }
+              if (dragRef.current?.pointerId === e.pointerId) dragRef.current = null;
+            }}
+            onLostPointerCapture={(e) => {
+              if (dragRef.current?.pointerId === e.pointerId) dragRef.current = null;
             }}
           >
             <svg
@@ -795,102 +789,7 @@ export const TimePicker = React.forwardRef<HTMLDivElement, M3ETimePickerProps>(f
               ) : null}
             </svg>
 
-            {selectionMode === "hour" ? (
-              <>
-                {outerHours.map((h, idx) => {
-                  const angle = ((idx * 30 - 90) * Math.PI) / 180;
-                  const x =
-                    Math.cos(angle) * TIME_PICKER_TOKENS.outerRingRadius;
-                  const y =
-                    Math.sin(angle) * TIME_PICKER_TOKENS.outerRingRadius;
-                  const selected = use24Hour
-                    ? hour24 === h
-                    : displayHour12 === h;
-                  return (
-                    <button
-                      key={`outer-${h}`}
-                      type="button"
-                      tabIndex={-1}
-                      aria-hidden="true"
-                      className="m3e-time-picker__dial-num"
-                      data-selected={selected ? "" : undefined}
-                      style={{
-                        translate: `${x.toFixed(1)}px ${y.toFixed(1)}px`,
-                      }}
-                      onClick={() => {
-                        if (pointerHandledRef.current) return;
-                        if (use24Hour) {
-                          commitTime(h, minute);
-                        } else {
-                          const hMod = h % 12;
-                          commitTime(isPm ? hMod + 12 : hMod, minute);
-                        }
-                        setSelectionMode("minute");
-                      }}
-                    >
-                      {use24Hour ? String(h).padStart(2, "0") : h}
-                    </button>
-                  );
-                })}
-
-                {use24Hour
-                  ? innerHours.map((h, idx) => {
-                      const angle = ((idx * 30 - 90) * Math.PI) / 180;
-                      const x =
-                        Math.cos(angle) * TIME_PICKER_TOKENS.innerRingRadius;
-                      const y =
-                        Math.sin(angle) * TIME_PICKER_TOKENS.innerRingRadius;
-                      const selected = hour24 === h;
-                      return (
-                        <button
-                          key={`inner-${h}`}
-                          type="button"
-                          tabIndex={-1}
-                          aria-hidden="true"
-                          className="m3e-time-picker__dial-num m3e-time-picker__dial-num--inner"
-                          data-selected={selected ? "" : undefined}
-                          style={{
-                            translate: `${x.toFixed(1)}px ${y.toFixed(1)}px`,
-                          }}
-                          onClick={() => {
-                            if (pointerHandledRef.current) return;
-                            commitTime(h, minute);
-                            setSelectionMode("minute");
-                          }}
-                        >
-                          {h}
-                        </button>
-                      );
-                    })
-                  : null}
-              </>
-            ) : (
-              dialMinutes.map((m, idx) => {
-                const angle = ((idx * 30 - 90) * Math.PI) / 180;
-                const x = Math.cos(angle) * TIME_PICKER_TOKENS.outerRingRadius;
-                const y = Math.sin(angle) * TIME_PICKER_TOKENS.outerRingRadius;
-                const selected = minute === m;
-                return (
-                  <button
-                    key={`min-${m}`}
-                    type="button"
-                    tabIndex={-1}
-                    aria-hidden="true"
-                    className="m3e-time-picker__dial-num"
-                    data-selected={selected ? "" : undefined}
-                    style={{
-                      translate: `${x.toFixed(1)}px ${y.toFixed(1)}px`,
-                    }}
-                    onClick={() => {
-                      if (pointerHandledRef.current) return;
-                      commitTime(hour24, m);
-                    }}
-                  >
-                    {String(m).padStart(2, "0")}
-                  </button>
-                );
-              })
-            )}
+            {renderDialNumbers(false)}
 
             <div
               aria-hidden="true"
@@ -899,67 +798,7 @@ export const TimePicker = React.forwardRef<HTMLDivElement, M3ETimePickerProps>(f
                 clipPath: `circle(${TIME_PICKER_TOKENS.selectorHandleSize / 2}px at ${(TIME_PICKER_TOKENS.dialSize / 2 + bobX).toFixed(1)}px ${(TIME_PICKER_TOKENS.dialSize / 2 + bobY).toFixed(1)}px)`,
               }}
             >
-              {selectionMode === "hour" ? (
-                <>
-                  {outerHours.map((h, idx) => {
-                    const angle = ((idx * 30 - 90) * Math.PI) / 180;
-                    const x =
-                      Math.cos(angle) * TIME_PICKER_TOKENS.outerRingRadius;
-                    const y =
-                      Math.sin(angle) * TIME_PICKER_TOKENS.outerRingRadius;
-                    return (
-                      <span
-                        key={`ov-outer-${h}`}
-                        className="m3e-time-picker__dial-num m3e-time-picker__dial-num--overlay"
-                        style={{
-                          translate: `${x.toFixed(1)}px ${y.toFixed(1)}px`,
-                        }}
-                      >
-                        {use24Hour ? String(h).padStart(2, "0") : h}
-                      </span>
-                    );
-                  })}
-                  {use24Hour
-                    ? innerHours.map((h, idx) => {
-                        const angle = ((idx * 30 - 90) * Math.PI) / 180;
-                        const x =
-                          Math.cos(angle) * TIME_PICKER_TOKENS.innerRingRadius;
-                        const y =
-                          Math.sin(angle) * TIME_PICKER_TOKENS.innerRingRadius;
-                        return (
-                          <span
-                            key={`ov-inner-${h}`}
-                            className="m3e-time-picker__dial-num m3e-time-picker__dial-num--inner m3e-time-picker__dial-num--overlay"
-                            style={{
-                              translate: `${x.toFixed(1)}px ${y.toFixed(1)}px`,
-                            }}
-                          >
-                            {h}
-                          </span>
-                        );
-                      })
-                    : null}
-                </>
-              ) : (
-                dialMinutes.map((m, idx) => {
-                  const angle = ((idx * 30 - 90) * Math.PI) / 180;
-                  const x =
-                    Math.cos(angle) * TIME_PICKER_TOKENS.outerRingRadius;
-                  const y =
-                    Math.sin(angle) * TIME_PICKER_TOKENS.outerRingRadius;
-                  return (
-                    <span
-                      key={`ov-min-${m}`}
-                      className="m3e-time-picker__dial-num m3e-time-picker__dial-num--overlay"
-                      style={{
-                        translate: `${x.toFixed(1)}px ${y.toFixed(1)}px`,
-                      }}
-                    >
-                      {String(m).padStart(2, "0")}
-                    </span>
-                  );
-                })
-              )}
+              {renderDialNumbers(true)}
             </div>
           </div>
         </>
@@ -1017,6 +856,7 @@ export const TimePickerField = React.forwardRef<
   const portalContainer = useM3EPortalContainer();
   const isDisabled = useFieldsetDisabled(disabled);
   const triggerRef = React.useRef<HTMLButtonElement | null>(null);
+  const mergedTriggerRef = useMergedRef(triggerRef, ref);
   const use24Hour = use24HourProp ?? getLocaleUses24Hour(locale);
   const [uncontrolledTime, setUncontrolledTime] =
     React.useState<string>(defaultValue);
@@ -1085,10 +925,7 @@ export const TimePickerField = React.forwardRef<
           <FieldTrigger
             {...rest}
             modal={modal}
-            ref={(node: HTMLButtonElement | null) => {
-              triggerRef.current = node;
-              assignRef(ref, node);
-            }}
+            ref={mergedTriggerRef}
             {...triggerAriaProps}
             aria-describedby={joinIds(ariaDescribedBy, triggerAriaProps["aria-describedby"])}
             disabled={isDisabled}
